@@ -1,13 +1,15 @@
 <div class="container">
-  <h2>{{ esPerfil ? 'Mis datos' : 'Actualizar datos de usuario' }}</h2>
+  <h2>{{ esMiPerfil ? 'Mi perfil' : 'Actualizar datos de usuario' }}</h2>
 
   <form [formGroup]="usuarioForm" (ngSubmit)="actualizarUsuario()">
 
     <div class="fila">
-      <mat-form-field class="campo">
-        <mat-label>ID</mat-label>
-        <input matInput formControlName="codigo" readonly>
-      </mat-form-field>
+      @if (!esMiPerfil) {
+        <mat-form-field class="campo">
+          <mat-label>ID</mat-label>
+          <input matInput formControlName="codigo" readonly>
+        </mat-form-field>
+      }
       <mat-form-field class="campo">
         <mat-label>Usuario</mat-label>
         <input matInput formControlName="username" readonly>
@@ -36,23 +38,23 @@
       @if (usuarioForm.get('email')?.hasError('required')) {
         <mat-error>El correo es obligatorio</mat-error>
       }
-      @if (usuarioForm.get('email')?.hasError('email')) {
-        <mat-error>El correo no tiene un formato válido</mat-error>
+      @if (usuarioForm.get('email')?.hasError('email') || usuarioForm.get('email')?.hasError('pattern')) {
+        <mat-error>Ingresa un correo válido (por ejemplo, usuario@correo.com)</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field class="campo">
       <mat-label>Teléfono</mat-label>
-      <input matInput formControlName="telefono">
-      @if (usuarioForm.get('telefono')?.hasError('maxlength')) {
-        <mat-error>Máximo 20 caracteres</mat-error>
+      <input matInput type="tel" formControlName="telefono" maxlength="9">
+      @if (usuarioForm.get('telefono')?.hasError('pattern')) {
+        <mat-error>El teléfono debe tener 9 dígitos</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field class="campo">
       <mat-label>Fecha de nacimiento</mat-label>
-      <input matInput [matDatepicker]="picker" formControlName="fechaNacimiento">
-      <mat-hint>DD/MM/YYYY</mat-hint>
+      <input matInput [matDatepicker]="picker" formControlName="fechaNacimiento" [max]="hoy">
+      <mat-hint>DD/MM/AAAA</mat-hint>
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
       <mat-datepicker #picker></mat-datepicker>
     </mat-form-field>

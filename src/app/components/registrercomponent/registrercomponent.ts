@@ -5,6 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { provideFechaPeru } from '../../core/fecha-peru';
 import { RoleDTO } from '../../models/RoleDTO';
 import { RegistroRequestDTO } from '../../models/RegistroRequestDTO';
 import { Registrerservice } from '../../services/registrerservice';
@@ -12,7 +14,8 @@ import { Roleservice } from '../../services/roleservice';
 
 @Component({
   selector: 'app-registrercomponent',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule],
+  providers: [provideFechaPeru()],
   templateUrl: './registrercomponent.html',
   styleUrl: './registrercomponent.css',
 })
@@ -23,7 +26,7 @@ export class Registrercomponent implements OnInit {
   errorRoles: string = '';
   enviando: boolean = false;
   registrado: boolean = false;
-  readonly hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  readonly hoy = new Date();   // la fecha de nacimiento no puede ser futura
 
   constructor(
     private fb: FormBuilder,
@@ -39,9 +42,10 @@ export class Registrercomponent implements OnInit {
       rolId: [0, [Validators.required, Validators.min(1)]],
       nombres: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
       apellidos: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
-      correoElectronico: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
-      telefono: ['', [Validators.required, Validators.maxLength(20), Validators.pattern(/\S/)]],
-      fechaNacimiento: ['', Validators.required],
+      // el correo debe tener dominio con punto (usuario@correo.com)
+      correoElectronico: ['', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/), Validators.maxLength(150)]],
+      telefono: ['', [Validators.required, Validators.pattern(/^\d{9}$/)]],   // 9 dígitos
+      fechaNacimiento: [null, Validators.required],
       genero: ['', [Validators.required, Validators.maxLength(20)]],
       numeroColegiatura: [''],
       especializacion: [''],
@@ -55,7 +59,7 @@ export class Registrercomponent implements OnInit {
 
   cargarRoles(): void {
     this.errorRoles = '';
-    this.roleService.getRolesRegistro().subscribe({
+    this.roleService.getRoles().subscribe({
       next: (data) => {
         this.roles = data.filter(rol => ['PACIENTE', 'PSICOLOGO'].includes(this.nombreRol(rol.name)));
         if (!this.roles.length) this.errorRoles = 'No hay roles disponibles para el registro. Contacta al administrador.';
@@ -63,7 +67,7 @@ export class Registrercomponent implements OnInit {
       },
       error: (err) => {
         console.log(err);
-        this.errorRoles = err.error?.message || 'No se pudieron cargar los roles. Verifica que el servidor esté disponible.';
+        this.errorRoles = 'No se pudieron cargar los roles. Verifica que el servidor esté disponible.';
         this.cdr.detectChanges();
       }
     });
@@ -112,7 +116,7 @@ export class Registrercomponent implements OnInit {
       username: datos.username.trim(), rolId: datos.rolId,
       nombres: datos.nombres.trim(), apellidos: datos.apellidos.trim(),
       correoElectronico: datos.correoElectronico.trim().toLowerCase(), contrasena: datos.contrasena,
-      telefono: datos.telefono.trim(), fechaNacimiento: datos.fechaNacimiento, genero: datos.genero,
+      telefono: datos.telefono.trim(), fechaNacimiento: this.aTexto(datos.fechaNacimiento), genero: datos.genero,
       numeroColegiatura: null,
       especializacion: null,
       anosExperiencia: null
@@ -137,12 +141,19 @@ export class Registrercomponent implements OnInit {
         if (err.status === 0) {
           this.mensaje = 'No se pudo conectar con el servidor.';
         } else if (err.status === 401 || err.status === 403) {
-          this.mensaje = err.error?.message || 'El servidor no permite el registro público.';
+          this.mensaje = 'El servidor no permite el registro público.';
         } else {
           this.mensaje = err.error?.message || 'No se pudo registrar la cuenta';
         }
         this.cdr.detectChanges();
       }
     });
+  }
+
+  // Date -> "2001-09-23" (el formato que espera el back)
+  private aTexto(fecha: Date): string {
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
   }
 }

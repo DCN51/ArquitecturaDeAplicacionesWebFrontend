@@ -3,24 +3,14 @@
 
   <form [formGroup]="actividadForm" (ngSubmit)="actualizarActividad()">
 
-    <div class="fila">
-      <mat-form-field class="campo">
-        <mat-label>ID</mat-label>
-        <input matInput formControlName="codigo" readonly>
-      </mat-form-field>
-      <mat-form-field class="campo">
-        <mat-label>Paciente</mat-label>
-        <input matInput formControlName="paciente" readonly>
-      </mat-form-field>
-      <mat-form-field class="campo">
-        <mat-label>Diagnóstico</mat-label>
-        <input matInput formControlName="diagnosticoId" readonly>
-      </mat-form-field>
-      <mat-form-field class="campo">
-        <mat-label>Estado</mat-label>
-        <input matInput formControlName="estado" readonly>
-      </mat-form-field>
-    </div>
+    <!-- Datos que no se editan: solo se muestran -->
+    @if (actividad) {
+      <div class="datos-fijos">
+        <p><strong>Paciente:</strong> {{ nombrePaciente }}</p>
+        <p><strong>Diagnóstico:</strong> {{ nombreDiagnostico }}</p>
+        <p><strong>Estado:</strong> <span [class]="actividad.status">{{ actividad.status }}</span></p>
+      </div>
+    }
 
     <mat-form-field class="campo">
       <mat-label>Título</mat-label>

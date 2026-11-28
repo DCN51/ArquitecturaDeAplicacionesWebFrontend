@@ -3,20 +3,36 @@
 
   <form [formGroup]="actividadForm" (ngSubmit)="insertarActividad()">
 
-    <mat-form-field class="campo">
-      <mat-label>Paciente y diagnóstico</mat-label>
-      <mat-select formControlName="diagnosticoId">
-        @for (d of diagnosticos; track d.diagnosticoClinicoId) {
-          <mat-option [value]="d.diagnosticoClinicoId">
-            {{ d.nombrePaciente }} · {{ d.resultadoPrincipal }}
-          </mat-option>
+    @if (sinDiagnosticos) {
+      <p class="mensaje">Aún no has validado diagnósticos. Valida uno en "Diagnósticos → Pendientes" para poder asignar actividades.</p>
+    }
+
+    <div class="fila">
+      <mat-form-field class="campo">
+        <mat-label>Paciente</mat-label>
+        <mat-select formControlName="usuarioId">
+          @for (p of pacientes; track p.id) {
+            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (actividadForm.get('usuarioId')?.hasError('required')) {
+          <mat-error>Elija un paciente</mat-error>
         }
-      </mat-select>
-      <mat-hint>Solo aparecen los diagnósticos que validaste</mat-hint>
-      @if (actividadForm.get('diagnosticoId')?.hasError('required')) {
-        <mat-error>Elija un diagnóstico</mat-error>
-      }
-    </mat-form-field>
+      </mat-form-field>
+
+      <mat-form-field class="campo">
+        <mat-label>Diagnóstico</mat-label>
+        <mat-select formControlName="diagnosticoId">
+          @for (d of diagnosticosDelPaciente; track d.diagnosticoClinicoId) {
+            <mat-option [value]="d.diagnosticoClinicoId">{{ d.resultadoPrincipal }} (riesgo {{ d.nivelRiesgo }})</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Solo diagnósticos que tú validaste</mat-hint>
+        @if (actividadForm.get('diagnosticoId')?.hasError('required')) {
+          <mat-error>Elija un diagnóstico</mat-error>
+        }
+      </mat-form-field>
+    </div>
 
     <mat-form-field class="campo">
       <mat-label>Título</mat-label>
@@ -63,7 +79,8 @@
     <mat-card class="resultado">
       <mat-card-content>
         <p><strong>Actividad:</strong> {{ actividadCreada.title }}</p>
-        <p><strong>Paciente:</strong> {{ actividadCreada.nombrePaciente }}</p>
+        <p><strong>Paciente:</strong> {{ pacienteCreado }}</p>
+        <p><strong>Diagnóstico:</strong> {{ diagnosticoCreado }}</p>
         <p><strong>Asignada:</strong> {{ actividadCreada.assignedDate | date:'dd/MM/yyyy':'UTC' }}</p>
         <p><strong>Estado:</strong> {{ actividadCreada.status }}</p>
       </mat-card-content>
