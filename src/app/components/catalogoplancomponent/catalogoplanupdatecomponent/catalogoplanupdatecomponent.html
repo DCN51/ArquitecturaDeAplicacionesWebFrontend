@@ -4,11 +4,6 @@
   <form [formGroup]="planForm" (ngSubmit)="actualizarPlan()">
 
     <mat-form-field class="campo">
-      <mat-label>ID</mat-label>
-      <input matInput formControlName="codigo" readonly>
-    </mat-form-field>
-
-    <mat-form-field class="campo">
       <mat-label>Nombre del plan</mat-label>
       <input matInput formControlName="nombre">
       @if (planForm.get('nombre')?.hasError('required')) {

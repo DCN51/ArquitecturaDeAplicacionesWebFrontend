@@ -514,3 +514,9 @@ app-root app-sesionclinicacomponent .container button[matButton='outlined'] {
     transition: none;
   }
 }
+
+/* HUF47 - comentario vacío en la lista de actividades */
+app-root .container td.sin-comentario {
+  color: #8a8a8a;
+  font-style: italic;
+}

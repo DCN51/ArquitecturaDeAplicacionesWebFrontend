@@ -1,2 +1,7 @@
 /* El estilo viene de src/styles.css. Formulario angosto, como Registro. */
 .container { max-width: 620px; }
+
+/* Guardar a la izquierda y Volver a la derecha */
+.container .botones {
+  justify-content: space-between;
+}

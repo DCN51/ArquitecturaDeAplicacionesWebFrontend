@@ -103,7 +103,21 @@
   }
 
   @if (username) {
-    <button matButton type="button" (click)="cerrarSesion()">Cerrar sesión ({{ username }})</button>
+    <!-- Cuenta: Mi perfil y Cerrar sesión en un solo botón, para que el menú entre en una línea -->
+    <button matButton class="cuenta" [matMenuTriggerFor]="menuCuenta">
+      <mat-icon>account_circle</mat-icon>
+      {{ username }}
+    </button>
+    <mat-menu #menuCuenta="matMenu">
+      <button mat-menu-item routerLink="/perfil">
+        <mat-icon>person</mat-icon>
+        <span>Mi perfil</span>
+      </button>
+      <button mat-menu-item (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </mat-menu>
   } @else {
     <button matButton routerLink="/iniciar-sesion">Iniciar sesión</button>
     <button matButton routerLink="/registrarse">Registrarse</button>

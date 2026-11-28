@@ -167,5 +167,14 @@ export const routes: Routes = [
       { path: 'por-vencer', component: Suscripcionporvencercomponent },
     ],
   },
+  {
+    // HUF21 - Mi perfil: cada usuario (paciente, psicólogo o admin) edita sus propios datos
+    path: 'perfil',
+    component: Userscomponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', component: Usersupdatecomponent },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

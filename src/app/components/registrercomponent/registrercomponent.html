@@ -32,18 +32,27 @@
     <mat-form-field class="campo">
       <mat-label>Correo electrónico</mat-label>
       <input matInput type="email" formControlName="correoElectronico" autocomplete="email" maxlength="150">
-      <mat-error>Completa este campo correctamente</mat-error>
+      <mat-error>Ingresa un correo válido (por ejemplo, usuario@correo.com)</mat-error>
     </mat-form-field>
     <mat-form-field class="campo">
       <mat-label>Teléfono</mat-label>
-      <input matInput type="tel" formControlName="telefono" autocomplete="tel" maxlength="20">
-      <mat-error>Completa este campo correctamente</mat-error>
+      <input matInput type="tel" formControlName="telefono" autocomplete="tel" maxlength="9">
+      <mat-error>El teléfono debe tener 9 dígitos</mat-error>
     </mat-form-field>
     <div class="fila">
       <mat-form-field class="campo">
         <mat-label>Fecha de nacimiento</mat-label>
-        <input matInput type="date" formControlName="fechaNacimiento" autocomplete="bday" [max]="hoy">
-        <mat-error>Ingresa tu fecha de nacimiento</mat-error>
+        <input matInput [matDatepicker]="picker" formControlName="fechaNacimiento" [max]="hoy">
+        <mat-hint>DD/MM/AAAA</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+        @if (registroForm.get('fechaNacimiento')?.hasError('matDatepickerMax')) {
+          <mat-error>La fecha de nacimiento no puede ser futura</mat-error>
+        } @else if (registroForm.get('fechaNacimiento')?.hasError('matDatepickerParse')) {
+          <mat-error>Fecha no válida (usa DD/MM/AAAA)</mat-error>
+        } @else {
+          <mat-error>Ingresa tu fecha de nacimiento</mat-error>
+        }
       </mat-form-field>
       <mat-form-field class="campo">
         <mat-label>Género</mat-label>

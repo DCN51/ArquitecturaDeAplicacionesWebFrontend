@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatButtonModule } from '@angular/material/button';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideFechaPeru } from '../../../core/fecha-peru';
 import { Casoemergenciaservice } from '../../../services/casoemergenciaservice';
 import { Usersservice } from '../../../services/usersservice';
 import { CasoEmergenciaDTO } from '../../../models/CasoEmergenciaDTO';
@@ -24,7 +24,7 @@ import { UserDTO } from '../../../models/UserDTO';
     MatButtonModule
   ],
   templateUrl: './casoemergenciainsertcomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideFechaPeru()],
   styleUrl: './casoemergenciainsertcomponent.css',
 })
 export class Casoemergenciainsertcomponent implements OnInit {
