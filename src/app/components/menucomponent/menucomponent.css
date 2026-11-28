@@ -41,6 +41,10 @@
   transition: background-color .2s;
 }
 
+.menu .cuenta mat-icon {
+  margin-right: 4px;
+}
+
 .menu button:hover {
   background: #e4d2f6;
 }

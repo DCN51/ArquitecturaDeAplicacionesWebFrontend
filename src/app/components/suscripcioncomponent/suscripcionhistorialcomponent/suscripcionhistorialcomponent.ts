@@ -1,10 +1,7 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Loginservice } from '../../../services/loginservice';
 import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Suscripcionservice } from '../../../services/suscripcionservice';
@@ -15,20 +12,16 @@ import { CatalogoPlanDTO } from '../../../models/CatalogoPlanDTO';
 @Component({
   selector: 'app-suscripcionhistorialcomponent',
   imports: [
-    FormsModule,
     DatePipe,
     MatTableModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatButtonModule,
     MatIconModule
   ],
   templateUrl: './suscripcionhistorialcomponent.html',
   styleUrl: './suscripcionhistorialcomponent.css',
 })
-export class Suscripcionhistorialcomponent {
-  usuarioId: number | null = null;
-  usuarioBuscado: number = 0;     // usuario cuyo historial se está mostrando
+export class Suscripcionhistorialcomponent implements OnInit {
+  usuarioId: number = 0;          // el usuario que inició sesión
   lista: SuscripcionDTO[] = [];
   mensaje: string = '';
   mensajeAccion: string = '';     // resultado de cancelar (HUF07)
@@ -55,20 +48,14 @@ export class Suscripcionhistorialcomponent {
     private cdr: ChangeDetectorRef
   ) { }
 
-  // HUF08
-  buscarHistorial(): void {
-    this.mensajeAccion = '';
-    if (!this.usuarioId || this.usuarioId < 1) {
-      this.lista = [];
-      this.mensaje = 'Ingrese su id de usuario';
-      return;
-    }
-    this.usuarioBuscado = this.usuarioId;
+  // HUF08 - el historial se carga solo al abrir la pantalla
+  ngOnInit(): void {
+    this.usuarioId = this.loginService.getUserId();
     this.cargarHistorial();
   }
 
   cargarHistorial(): void {
-    this.sS.historial(this.usuarioBuscado).subscribe({
+    this.sS.historial(this.usuarioId).subscribe({
       next: (data: SuscripcionDTO[]) => {
         this.lista = data;   // el back ya las ordena de la más reciente a la más antigua
         this.mensaje = data.length > 0 ? '' : 'No tienes suscripciones registradas';
@@ -84,22 +71,24 @@ export class Suscripcionhistorialcomponent {
     });
   }
 
-  // HUF07 - solo se llama desde la fila "activa"
+  // HUF07 - solo se llama desde la fila "activa" de un plan pagado (el free no se cancela)
   cancelarSuscripcion(s: SuscripcionDTO): void {
     const nombre = this.nombrePlan(s.catalogoPlanId);
     if (!confirm(`¿Seguro que deseas cancelar tu suscripción al plan "${nombre}"?`)) {
       return;
     }
 
-    this.sS.cancelar(this.usuarioBuscado).subscribe({
+    this.sS.cancelar(this.usuarioId).subscribe({
       next: () => {
-        this.mensajeAccion = 'Suscripción cancelada correctamente';
+        this.mensajeAccion = 'Suscripción cancelada correctamente. Volviste al plan Free';
         this.cargarHistorial();   // recarga la tabla: la fila pasa a "cancelada"
       },
       error: (err) => {
         console.log(err);
         if (err.status === 404) {
           this.mensajeAccion = 'No tienes una suscripción activa';
+        } else if (err.status === 400) {
+          this.mensajeAccion = 'El plan free no se puede cancelar';
         } else {
           this.mensajeAccion = 'Error al cancelar la suscripción';
         }

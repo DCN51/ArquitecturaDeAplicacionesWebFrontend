@@ -1,16 +1,18 @@
 <div class="container">
   <h2>Cambiar plan</h2>
 
+  @if (verificando) {
+    <p>Revisando tu plan actual...</p>
+  } @else if (!tienePlanPagado) {
+    @if (!nuevaSuscripcion) {
+      <p class="mensaje">Tienes el plan Free. Para pasarte a un plan pagado usa "Contratar plan".</p>
+    }
+    <div class="botones">
+      <button matButton="filled" type="button" routerLink="/suscripciones/contratar">Ir a contratar plan</button>
+      <button matButton type="button" routerLink="/suscripciones/historial">Ver historial</button>
+    </div>
+  } @else {
   <form [formGroup]="cambioForm" (ngSubmit)="cambiarDePlan()">
-
-    <mat-form-field class="campo">
-      <mat-label>Id de usuario (paciente)</mat-label>
-      <input matInput type="number" formControlName="usuarioId">
-      <mat-hint>Temporal hasta tener login con JWT</mat-hint>
-      @if (cambioForm.get('usuarioId')?.invalid) {
-        <mat-error>Ingrese un id de usuario válido</mat-error>
-      }
-    </mat-form-field>
 
     <mat-form-field class="campo">
       <mat-label>Nuevo plan</mat-label>
@@ -53,6 +55,7 @@
       <button matButton type="button" routerLink="/suscripciones/historial">Ver historial</button>
     </div>
   </form>
+  }
 
   @if (mensaje) {
     <p class="mensaje">{{ mensaje }}</p>
@@ -70,4 +73,4 @@
       </mat-card-content>
     </mat-card>
   }
-</div>
+</div>

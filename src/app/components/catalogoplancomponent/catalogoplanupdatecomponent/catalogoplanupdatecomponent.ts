@@ -38,11 +38,22 @@ export class Catalogoplanupdatecomponent implements OnInit {
       codigo: [0],
       nombre: ['', Validators.required],
       precio: [0, [Validators.required, Validators.min(0)]],
-      sesiones: [0, [Validators.required, Validators.min(-1)]],
+      sesiones: [1, [Validators.required, Validators.min(1)]],
+      ilimitado: [false],
       diagnostico: [false],
       actividades: [false],
       derivacion: [false],
       descripcion: ['', Validators.required]
+    });
+
+    // Si se marca "Sesiones ilimitadas", el límite no se pide (se envía -1)
+    this.planForm.get('ilimitado')?.valueChanges.subscribe(ilimitado => {
+      const sesiones = this.planForm.get('sesiones');
+      if (ilimitado) {
+        sesiones?.disable();
+      } else {
+        sesiones?.enable();
+      }
     });
   }
 
@@ -65,7 +76,8 @@ export class Catalogoplanupdatecomponent implements OnInit {
           codigo: plan.catalogoPlanId,
           nombre: plan.nombreCatalogoPlan,
           precio: plan.precioMensualCatalogoPlan,
-          sesiones: plan.limiteSesionesMes,
+          ilimitado: plan.limiteSesionesMes === -1,
+          sesiones: plan.limiteSesionesMes === -1 ? 1 : plan.limiteSesionesMes,
           diagnostico: plan.incluyeDiagnostico,
           actividades: plan.incluyeActividades,
           derivacion: plan.permiteDerivacion,
@@ -93,7 +105,7 @@ export class Catalogoplanupdatecomponent implements OnInit {
       catalogoPlanId: this.planForm.value.codigo,
       nombreCatalogoPlan: this.planForm.value.nombre,
       precioMensualCatalogoPlan: this.planForm.value.precio,
-      limiteSesionesMes: this.planForm.value.sesiones,
+      limiteSesionesMes: this.planForm.value.ilimitado ? -1 : this.planForm.value.sesiones,   // -1 = ilimitadas
       incluyeDiagnostico: this.planForm.value.diagnostico,
       incluyeActividades: this.planForm.value.actividades,
       permiteDerivacion: this.planForm.value.derivacion,
@@ -111,7 +123,9 @@ export class Catalogoplanupdatecomponent implements OnInit {
       error: (err) => {
         console.log(err);
         if (err.status === 400) {
-          this.mensaje = err.error?.message || 'El nombre del plan free no se puede cambiar';
+          this.mensaje = 'No se puede renombrar el plan free';
+        } else if (err.status === 409) {
+          this.mensaje = 'Ya existe un plan con ese nombre';
         } else if (err.status === 404) {
           this.mensaje = 'Plan no encontrado';
         } else {

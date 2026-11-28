@@ -6,8 +6,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatButtonModule } from '@angular/material/button';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideFechaPeru } from '../../../core/fecha-peru';
 import { Usersservice } from '../../../services/usersservice';
+import { Loginservice } from '../../../services/loginservice';
 import { UserDTO } from '../../../models/UserDTO';
 import { UserUpdateDTO } from '../../../models/UserUpdateDTO';
 
@@ -23,7 +24,7 @@ import { UserUpdateDTO } from '../../../models/UserUpdateDTO';
     MatButtonModule
   ],
   templateUrl: './usersupdatecomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideFechaPeru()],
   styleUrl: './usersupdatecomponent.css',
 })
 export class Usersupdatecomponent implements OnInit {
@@ -31,10 +32,14 @@ export class Usersupdatecomponent implements OnInit {
   usuarioForm: FormGroup;
   mensaje: string = '';
   encontrado: boolean = false;
-  generos: string[] = ['Masculino', 'Femenino', 'Otro'];
+  esMiPerfil: boolean = false;
+  hoy: Date = new Date();   // la fecha de nacimiento no puede ser futura   // /perfil: el usuario edita sus propios datos
+  // Mismas opciones que en Registro, para que el género guardado siempre aparezca seleccionado
+  generos: string[] = ['Femenino', 'Masculino', 'Otro', 'Prefiero no decirlo'];
 
   constructor(
     private uS: Usersservice,
+    private loginService: Loginservice,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
@@ -45,8 +50,8 @@ export class Usersupdatecomponent implements OnInit {
       username: [''],
       nombres: ['', [Validators.required, Validators.maxLength(100)]],
       apellidos: ['', [Validators.required, Validators.maxLength(100)]],
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
-      telefono: ['', Validators.maxLength(20)],
+      email: ['', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/), Validators.maxLength(150)]],
+      telefono: ['', Validators.pattern(/^\d{9}$/)],   // 9 dígitos
       fechaNacimiento: [null],
       genero: [''],
       password: ['', Validators.minLength(8)]   // opcional
@@ -54,7 +59,10 @@ export class Usersupdatecomponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.idUsuario = Number(this.route.snapshot.paramMap.get('id'));
+    // /usuarios/editar/:id (admin) o /perfil (cada usuario, con su id de la sesión)
+    const id = this.route.snapshot.paramMap.get('id');
+    this.esMiPerfil = id === null;
+    this.idUsuario = this.esMiPerfil ? this.loginService.getUserId() : Number(id);
 
     if (!this.idUsuario || isNaN(this.idUsuario)) {
       this.mensaje = 'Usuario no encontrado';
@@ -109,7 +117,7 @@ export class Usersupdatecomponent implements OnInit {
       next: () => {
         this.mensaje = 'Datos actualizados correctamente';
         this.cdr.detectChanges();
-        setTimeout(() => this.router.navigate(['/usuarios/listar']), 1200);
+        setTimeout(() => this.router.navigate([this.rutaVolver]), 1200);
       },
       error: (err) => {
         console.log(err);
@@ -117,6 +125,8 @@ export class Usersupdatecomponent implements OnInit {
           this.mensaje = 'El correo ya pertenece a otro usuario';
         } else if (err.status === 404) {
           this.mensaje = 'Usuario no encontrado';
+        } else if (err.status === 403) {
+          this.mensaje = 'Solo puedes editar tus propios datos';
         } else if (err.status === 400) {
           this.mensaje = 'Revise el formato de los datos';
         } else {
@@ -125,6 +135,11 @@ export class Usersupdatecomponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  // Al guardar o volver: el admin regresa a la lista; los demás, al inicio
+  get rutaVolver(): string {
+    return this.esMiPerfil ? '/app' : '/usuarios/listar';
   }
 
   // "2001-02-11" -> Date (sin que la hora de Perú la mueva al día anterior)

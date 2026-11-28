@@ -75,6 +75,12 @@ app-root .container *::after {
   box-sizing: border-box;
 }
 
+/* El checkbox de Material necesita content-box: si no, la casilla
+   se corre hacia abajo y no queda centrada con su texto. */
+app-root .container .mdc-checkbox {
+  box-sizing: content-box;
+}
+
 app-root .container h2 {
   margin: 0 0 30px;
   color: #2d2c2b;
@@ -507,4 +513,10 @@ app-root app-sesionclinicacomponent .container button[matButton='outlined'] {
   app-root .container a[matButton] {
     transition: none;
   }
+}
+
+/* HUF47 - comentario vacío en la lista de actividades */
+app-root .container td.sin-comentario {
+  color: #8a8a8a;
+  font-style: italic;
 }

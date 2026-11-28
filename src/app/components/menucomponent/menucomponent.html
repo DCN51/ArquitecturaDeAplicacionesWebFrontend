@@ -11,6 +11,7 @@
     <mat-menu #menu0="matMenu">
       <button mat-menu-item routerLink="/usuarios/listar">Usuarios registrados</button>
       <button mat-menu-item routerLink="/roles/listar">Roles</button>
+      <button mat-menu-item routerLink="/roles/insertar">Registrar rol</button>
     </mat-menu>
   }
 
@@ -24,17 +25,15 @@
     </mat-menu>
   }
 
-  @if (esPaciente || esAdmin) {
-    <button matButton [matMenuTriggerFor]="menu2">Suscripción</button>
+  @if (esPaciente) {
+    <button matButton [matMenuTriggerFor]="menu2" (menuOpened)="revisarPlan()">Suscripción</button>
     <mat-menu #menu2="matMenu">
-      @if (esPaciente) {
+      @if (!tienePlanPagado) {
         <button mat-menu-item routerLink="/suscripciones/contratar">Contratar plan</button>
+      } @else {
         <button mat-menu-item routerLink="/suscripciones/cambiar-plan">Cambiar plan</button>
       }
       <button mat-menu-item routerLink="/suscripciones/historial">Historial</button>
-      @if (esAdmin) {
-        <button mat-menu-item routerLink="/suscripciones/por-vencer">Por vencer</button>
-      }
     </mat-menu>
   }
 
@@ -42,6 +41,7 @@
     <button matButton [matMenuTriggerFor]="menuReportes">Reportes</button>
     <mat-menu #menuReportes="matMenu">
       <button mat-menu-item routerLink="/reportes/suscriptores-por-plan">Suscriptores por plan</button>
+      <button mat-menu-item routerLink="/reportes/por-vencer">Suscripciones por vencer</button>
     </mat-menu>
   }
 
@@ -103,7 +103,21 @@
   }
 
   @if (username) {
-    <button matButton type="button" (click)="cerrarSesion()">Cerrar sesión ({{ username }})</button>
+    <!-- Cuenta: Mi perfil y Cerrar sesión en un solo botón, para que el menú entre en una línea -->
+    <button matButton class="cuenta" [matMenuTriggerFor]="menuCuenta">
+      <mat-icon>account_circle</mat-icon>
+      {{ username }}
+    </button>
+    <mat-menu #menuCuenta="matMenu">
+      <button mat-menu-item routerLink="/perfil">
+        <mat-icon>person</mat-icon>
+        <span>Mi perfil</span>
+      </button>
+      <button mat-menu-item (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </mat-menu>
   } @else {
     <button matButton routerLink="/iniciar-sesion">Iniciar sesión</button>
     <button matButton routerLink="/registrarse">Registrarse</button>

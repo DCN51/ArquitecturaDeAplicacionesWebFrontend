@@ -23,6 +23,8 @@ import { Diagnosticoclinicopendientescomponent } from './components/diagnosticoc
 import { Diagnosticoclinicovalidadoscomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicovalidadoscomponent/diagnosticoclinicovalidadoscomponent';
 import { Rolecomponent } from './components/rolecomponent/rolecomponent';
 import { Rolelistcomponent } from './components/rolecomponent/rolelistcomponent/rolelistcomponent';
+import { Roleinsertcomponent } from './components/rolecomponent/roleinsertcomponent/roleinsertcomponent';
+import { Roleupdatecomponent } from './components/rolecomponent/roleupdatecomponent/roleupdatecomponent';
 import { Userscomponent } from './components/userscomponent/userscomponent';
 import { Userslistcomponent } from './components/userscomponent/userslistcomponent/userslistcomponent';
 import { Usersupdatecomponent } from './components/userscomponent/usersupdatecomponent/usersupdatecomponent';
@@ -68,13 +70,12 @@ export const routes: Routes = [
     path: 'suscripciones',
     component: Suscripcioncomponent,
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['PACIENTE', 'ADMINISTRADOR'] },
+    data: { roles: ['PACIENTE'] },
     children: [
       { path: '', redirectTo: 'historial', pathMatch: 'full' },
       { path: 'contratar', component: Suscripcioninsertcomponent },
       { path: 'historial', component: Suscripcionhistorialcomponent },
       { path: 'cambiar-plan', component: Suscripcioncambiarcomponent },
-      { path: 'por-vencer', component: Suscripcionporvencercomponent },
     ],
   },
   {
@@ -113,6 +114,8 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'listar', pathMatch: 'full' },
       { path: 'listar', component: Rolelistcomponent },
+      { path: 'insertar', component: Roleinsertcomponent },
+      { path: 'editar/:id', component: Roleupdatecomponent },
     ],
   },
   {
@@ -161,6 +164,16 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'suscriptores-por-plan', pathMatch: 'full' },
       { path: 'suscriptores-por-plan', component: Reportsuscripcioncomponent },
+      { path: 'por-vencer', component: Suscripcionporvencercomponent },
+    ],
+  },
+  {
+    // HUF21 - Mi perfil: cada usuario (paciente, psicólogo o admin) edita sus propios datos
+    path: 'perfil',
+    component: Userscomponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', component: Usersupdatecomponent },
     ],
   },
   { path: '**', redirectTo: '' },

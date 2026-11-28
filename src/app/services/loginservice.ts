@@ -26,6 +26,7 @@ export class Loginservice {
           sessionStorage.setItem('username', response.username ?? '');
           // Tu back manda un solo rol: se guarda como lista, igual que la profesora
           sessionStorage.setItem('roles', JSON.stringify(response.rol ? [response.rol] : []));
+          sessionStorage.setItem('userId', String(response.userId ?? ''));
         }
       })
     );
@@ -55,6 +56,14 @@ export class Loginservice {
       return '';
     }
     return sessionStorage.getItem('username') ?? '';
+  }
+
+  // Id del usuario que inició sesión (0 si no hay sesión)
+  getUserId(): number {
+    if (!this.isBrowser || !this.isAuthenticated()) {
+      return 0;
+    }
+    return Number(sessionStorage.getItem('userId')) || 0;
   }
 
   getRoles(): string[] {
@@ -91,6 +100,7 @@ export class Loginservice {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('username');
       sessionStorage.removeItem('roles');
+      sessionStorage.removeItem('userId');
     }
   }
 

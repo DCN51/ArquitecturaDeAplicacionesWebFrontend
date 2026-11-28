@@ -31,9 +31,14 @@ export class Reportsuscripcioncomponent implements OnInit {
   public chartOptions: ChartOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    // Barras apiladas: cada plan es una sola barra (activa o desactivada)
+    scales: {
+      x: { stacked: true },
+      y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+    },
     plugins: {
       legend: {
-        display: true,
+        display: true,   // al hacer clic en "Planes activos" o "Planes desactivados" se ocultan esas barras
         position: 'top'
       },
       title: {
@@ -53,14 +58,24 @@ export class Reportsuscripcioncomponent implements OnInit {
     this.sS.suscriptoresPorPlan().subscribe({
       next: (data: SuscriptoresPorPlanDTO[]) => {
         this.lista = data;
-        this.mensaje = '';
+        // HUF10 CA2: si ningún plan tiene suscriptores activos se muestra el mensaje
+        const total = data.reduce((suma, item) => suma + item.cantidadSuscriptores, 0);
+        this.mensaje = total === 0 ? 'No hay suscriptores activos' : '';
+        // Dos grupos en la leyenda: planes activos y planes desactivados (que aún tienen suscriptores).
+        // Cada plan tiene valor solo en su grupo; en el otro va null para que no se dibuje.
         this.chartData = {
           labels: data.map(item => item.nombrePlan),
           datasets: [
             {
-              label: 'Suscriptores activos',
-              data: data.map(item => item.cantidadSuscriptores),
-              backgroundColor: ['#1aab8b', '#3cc4a3', '#7fd8c2', '#f5c842', '#9e9e9e'],
+              label: 'Planes activos',
+              data: data.map(item => item.activo ? item.cantidadSuscriptores : null),
+              backgroundColor: '#1aab8b',
+              borderWidth: 1
+            },
+            {
+              label: 'Planes desactivados',
+              data: data.map(item => item.activo ? null : item.cantidadSuscriptores),
+              backgroundColor: '#bdbdbd',
               borderWidth: 1
             }
           ]

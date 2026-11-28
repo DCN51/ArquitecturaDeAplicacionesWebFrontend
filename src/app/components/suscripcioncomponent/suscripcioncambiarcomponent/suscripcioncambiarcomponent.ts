@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, OnInit } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Suscripcionservice } from '../../../services/suscripcionservice';
+import { Loginservice } from '../../../services/loginservice';
 import { Catalogoplanservice } from '../../../services/catalogoplanservice';
 import { SuscripcionDTO } from '../../../models/SuscripcionDTO';
 import { CatalogoPlanDTO } from '../../../models/CatalogoPlanDTO';
@@ -30,20 +31,24 @@ import { CatalogoPlanDTO } from '../../../models/CatalogoPlanDTO';
 })
 export class Suscripcioncambiarcomponent implements OnInit {
   cambioForm: FormGroup;
+  // resetForm() limpia el formulario sin dejar los campos marcados en rojo
+  @ViewChild(FormGroupDirective) formDir?: FormGroupDirective;
   planes: CatalogoPlanDTO[] = [];
   metodosPago: string[] = ['tarjeta', 'yape', 'plin'];
   planEsDePago: boolean = false;
   mensaje: string = '';
   nuevaSuscripcion: SuscripcionDTO | null = null;
+  verificando: boolean = true;       // mientras se revisa el plan actual
+  tienePlanPagado: boolean = false;  // con el free debe usar Contratar plan
 
   constructor(
     private sS: Suscripcionservice,
     private cpS: Catalogoplanservice,
+    private loginService: Loginservice,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef
   ) {
     this.cambioForm = this.fb.group({
-      usuarioId: ['', [Validators.required, Validators.min(1)]],
       catalogoPlanId: ['', Validators.required],
       metodoPago: [''],
       referenciaPago: ['']
@@ -51,10 +56,27 @@ export class Suscripcioncambiarcomponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.revisarPlanActual();
     this.cargarPlanes();
     // cada vez que cambia el plan elegido, se revisa si pide datos de pago
     this.cambioForm.get('catalogoPlanId')?.valueChanges.subscribe(id => {
       this.actualizarValidacionPago(id);
+    });
+  }
+
+  // Solo puede cambiar de plan quien ya paga uno (con el free se usa Contratar plan)
+  revisarPlanActual(): void {
+    this.sS.tienePlanPagado(this.loginService.getUserId()).subscribe({
+      next: (pagado) => {
+        this.tienePlanPagado = pagado;
+        this.verificando = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.log(err);
+        this.verificando = false;
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -114,7 +136,7 @@ export class Suscripcioncambiarcomponent implements OnInit {
       estadoSuscripcion: '',
       metodoPagoSuscripcion: this.planEsDePago ? this.cambioForm.value.metodoPago : null,
       referenciaPagoSuscripcion: this.planEsDePago ? this.cambioForm.value.referenciaPago : null,
-      usuarioId: Number(this.cambioForm.value.usuarioId),
+      usuarioId: this.loginService.getUserId(),   // el usuario que inició sesión
       catalogoPlanId: this.cambioForm.value.catalogoPlanId
     };
 
@@ -123,8 +145,9 @@ export class Suscripcioncambiarcomponent implements OnInit {
     this.sS.cambiarPlan(s).subscribe({
       next: (data) => {
         this.nuevaSuscripcion = data;
+        this.tienePlanPagado = data.fechaFin !== null;   // si bajó al free, ahora le toca Contratar
         this.mensaje = 'Plan cambiado correctamente';
-        this.cambioForm.reset({ usuarioId: '', catalogoPlanId: '', metodoPago: '', referenciaPago: '' });
+        this.formDir?.resetForm({ catalogoPlanId: '', metodoPago: '', referenciaPago: '' });
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -142,4 +165,4 @@ export class Suscripcioncambiarcomponent implements OnInit {
       }
     });
   }
-}
+}

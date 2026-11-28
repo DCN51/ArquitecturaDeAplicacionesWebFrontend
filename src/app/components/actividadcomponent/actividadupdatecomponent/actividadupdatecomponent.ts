@@ -7,6 +7,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Actividadservice } from '../../../services/actividadservice';
 import { ActividadDTO } from '../../../models/ActividadDTO';
+import { Diagnosticoclinicoservice } from '../../../services/diagnosticoclinicoservice';
+import { Loginservice } from '../../../services/loginservice';
 
 @Component({
   selector: 'app-actividadupdatecomponent',
@@ -27,20 +29,22 @@ export class Actividadupdatecomponent implements OnInit {
   actividad: ActividadDTO | null = null;   // la actividad original
   actividadForm: FormGroup;
   mensaje: string = '';
+
+  // Datos que no se editan: se muestran como texto, sin IDs
+  nombrePaciente: string = '';
+  nombreDiagnostico: string = '';
   tipos: string[] = ['Respiración', 'Relajación', 'Actividad física', 'Hábitos', 'Registro emocional'];
 
   constructor(
     private aS: Actividadservice,
+    private dS: Diagnosticoclinicoservice,
+    private loginService: Loginservice,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {
     this.actividadForm = this.fb.group({
-      codigo: [0],
-      usuarioId: [0],
-      diagnosticoId: [0],
-      estado: [''],
       titulo: ['', [Validators.required, Validators.maxLength(100)]],
       descripcion: ['', [Validators.required, Validators.maxLength(255)]],
       tipo: ['', Validators.required]
@@ -69,11 +73,8 @@ export class Actividadupdatecomponent implements OnInit {
           this.mensaje = 'Actividad no encontrada';
         } else {
           this.actividad = a;
+          this.buscarNombres(a);
           this.actividadForm.patchValue({
-            codigo: a.recommendedActivityId,
-            usuarioId: a.userId,
-            diagnosticoId: a.diagnosisId,
-            estado: a.status,
             titulo: a.title,
             descripcion: a.description,
             tipo: a.type
@@ -86,6 +87,24 @@ export class Actividadupdatecomponent implements OnInit {
         this.mensaje = 'Actividad no encontrada';
         this.cdr.detectChanges();
       }
+    });
+  }
+
+  // Nombre del paciente y del diagnóstico: solo están si el diagnóstico lo validó este psicólogo
+  buscarNombres(a: ActividadDTO): void {
+    this.dS.validadosPorPsicologo(this.loginService.getUserId()).subscribe({
+      next: (data) => {
+        const d = data.find(x => x.diagnosticoClinicoId === a.diagnosisId);
+        if (!d) {
+          this.actividad = null;   // no se puede guardar
+          this.mensaje = 'No tienes autorización sobre esta actividad';
+        } else {
+          this.nombrePaciente = d.nombrePaciente;
+          this.nombreDiagnostico = d.resultadoPrincipal;
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.log(err)
     });
   }
 
@@ -117,6 +136,8 @@ export class Actividadupdatecomponent implements OnInit {
         console.log(err);
         if (err.status === 404) {
           this.mensaje = 'Actividad no encontrada';
+        } else if (err.status === 403) {
+          this.mensaje = 'No tienes autorización sobre esta actividad';
         } else if (err.status === 400) {
           this.mensaje = 'Revise los datos de la actividad';
         } else {
