@@ -67,7 +67,13 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
         this.listarPendientes();
       },
       error: (err) => {
-        this.mensajeAccion = err.error?.message || 'No se pudo validar el diagnóstico';
+        if (err.status === 409) {
+          this.mensajeAccion = 'El diagnóstico ya fue validado';
+        } else if (err.status === 404) {
+          this.mensajeAccion = 'Diagnóstico no encontrado';
+        } else {
+          this.mensajeAccion = err.error?.message || 'Error al validar el diagnóstico';
+        }
         this.cdr.detectChanges();
       }
     });
