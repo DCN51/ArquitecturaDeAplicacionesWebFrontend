@@ -32,7 +32,7 @@ export class Sesionclinicaservice {
     return this.http.get<SesionClinicaDTO[]>(`${this.apiURL}/derivaciones`);
   }
 
-  eliminar(id: number): Observable<void> {
+  delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiURL}/${id}`);
   }
 }

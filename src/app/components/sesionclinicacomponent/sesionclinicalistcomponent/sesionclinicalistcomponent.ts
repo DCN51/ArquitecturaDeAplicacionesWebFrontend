@@ -75,13 +75,21 @@ export class Sesionclinicalistcomponent implements OnInit {
       return;
     }
 
-    this.scS.eliminar(s.sesionClinicaId).subscribe({
+    this.scS.delete(s.sesionClinicaId).subscribe({
       next: () => {
         this.mensajeAccion = 'Sesión eliminada correctamente';
         this.listarSesiones();
       },
       error: (err) => {
-        this.mensajeAccion = err.error?.message || 'Error al eliminar la sesión';
+        if (err.status === 400 && s.estado === 'en_curso') {
+          this.mensajeAccion = 'No se puede eliminar una sesión en curso';
+        } else if (err.status === 400) {
+          this.mensajeAccion = 'No se puede eliminar una sesión con diagnóstico';
+        } else if (err.status === 404) {
+          this.mensajeAccion = 'Sesión no encontrada';
+        } else {
+          this.mensajeAccion = 'Error al eliminar la sesión';
+        }
         this.cdr.detectChanges();
       }
     });
