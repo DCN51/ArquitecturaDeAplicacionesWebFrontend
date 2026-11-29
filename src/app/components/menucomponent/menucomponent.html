@@ -67,6 +67,7 @@
       }
       @if (esPaciente || esPsicologo) {
         <button mat-menu-item routerLink="/diagnosticos/listar">Historial</button>
+        <button mat-menu-item routerLink="/diagnosticos/consultar">Consultar diagnóstico</button>
       }
       @if (esPsicologo || esAdmin) {
         <button mat-menu-item routerLink="/diagnosticos/pendientes">Pendientes</button>
