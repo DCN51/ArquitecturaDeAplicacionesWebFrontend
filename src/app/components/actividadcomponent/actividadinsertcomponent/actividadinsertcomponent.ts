@@ -6,11 +6,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { forkJoin } from 'rxjs';
 import { Actividadservice } from '../../../services/actividadservice';
 import { ActividadDTO } from '../../../models/ActividadDTO';
 import { Diagnosticoclinicoservice } from '../../../services/diagnosticoclinicoservice';
+import { Asignacionpacienteservice } from '../../../services/asignacionpacienteservice';
 import { Loginservice } from '../../../services/loginservice';
 import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
+import { OpcionPersona, armarOpcionesPersona } from '../../../core/opciones-persona';
 
 @Component({
   selector: 'app-actividadinsertcomponent',
@@ -28,24 +31,22 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
 })
 export class Actividadinsertcomponent implements OnInit {
   actividadForm: FormGroup;
-  // resetForm() limpia el formulario sin dejar los campos marcados en rojo
   @ViewChild(FormGroupDirective) formDir?: FormGroupDirective;
   mensaje: string = '';
   actividadCreada: ActividadDTO | null = null;
   tipos: string[] = ['Respiración', 'Relajación', 'Actividad física', 'Hábitos', 'Registro emocional'];
 
-  // Listas: solo diagnósticos que validó el psicólogo que inició sesión y sus pacientes
   diagnosticos: DiagnosticoClinicoDTO[] = [];
-  pacientes: { id: number, nombre: string }[] = [];
+  pacientes: OpcionPersona[] = [];
   diagnosticosDelPaciente: DiagnosticoClinicoDTO[] = [];
   sinDiagnosticos: boolean = false;
-  // para el resumen de la actividad creada (sin mostrar ids)
   pacienteCreado: string = '';
   diagnosticoCreado: string = '';
 
   constructor(
     private aS: Actividadservice,
     private dS: Diagnosticoclinicoservice,
+    private asS: Asignacionpacienteservice,
     private loginService: Loginservice,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef
@@ -60,32 +61,31 @@ export class Actividadinsertcomponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.cargarDiagnosticos();
-    // al elegir un paciente, la lista de diagnósticos muestra solo los suyos
+    this.cargarOpciones();
     this.actividadForm.get('usuarioId')?.valueChanges.subscribe(id => {
       this.diagnosticosDelPaciente = this.diagnosticos.filter(d => d.usuarioId === id);
       this.actividadForm.get('diagnosticoId')?.setValue('', { emitEvent: false });
     });
   }
 
-  // Diagnósticos validados por el psicólogo que inició sesión (GET /api/diagnosticos/psicologo/{id})
-  cargarDiagnosticos(): void {
-    this.dS.validadosPorPsicologo(this.loginService.getUserId()).subscribe({
-      next: (data) => {
-        this.diagnosticos = data;
-        // un paciente por cada usuario distinto de esos diagnósticos
-        this.pacientes = [];
-        for (const d of data) {
-          if (!this.pacientes.some(p => p.id === d.usuarioId)) {
-            this.pacientes.push({ id: d.usuarioId, nombre: d.nombrePaciente });
-          }
-        }
-        this.sinDiagnosticos = data.length === 0;
+  cargarOpciones(): void {
+    forkJoin({
+      asignados: this.asS.misPacientes(),
+      validados: this.dS.validadosPorPsicologo(this.loginService.getUserId())
+    }).subscribe({
+      next: ({ asignados, validados }) => {
+        const idsAsignados = new Set(asignados.map(a => a.pacienteId));
+        this.diagnosticos = validados.filter(d => idsAsignados.has(d.usuarioId));
+        const idsConDiagnostico = new Set(this.diagnosticos.map(d => d.usuarioId));
+        this.pacientes = armarOpcionesPersona(asignados
+          .filter(a => idsConDiagnostico.has(a.pacienteId))
+          .map(a => ({ id: a.pacienteId, nombre: a.nombrePaciente })));
+        this.sinDiagnosticos = this.pacientes.length === 0;
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.log(err);
-        this.mensaje = 'Ocurrió un error al obtener tus diagnósticos validados';
+        this.mensaje = err.error?.message || 'Ocurrió un error al obtener tus pacientes';
         this.cdr.detectChanges();
       }
     });
@@ -98,7 +98,6 @@ export class Actividadinsertcomponent implements OnInit {
       return;
     }
 
-    // estado y fecha de asignación los pone el back (PENDIENTE y hoy)
     const a: ActividadDTO = {
       recommendedActivityId: 0,
       userId: Number(this.actividadForm.value.usuarioId),
@@ -119,7 +118,7 @@ export class Actividadinsertcomponent implements OnInit {
     this.aS.insert(a).subscribe({
       next: (data) => {
         this.actividadCreada = data;
-        this.pacienteCreado = paciente ? paciente.nombre : '';
+        this.pacienteCreado = paciente ? paciente.etiqueta : '';
         this.diagnosticoCreado = diagnostico ? diagnostico.resultadoPrincipal : '';
         this.mensaje = 'Actividad registrada correctamente';
         this.formDir?.resetForm({ usuarioId: '', diagnosticoId: '', titulo: '', descripcion: '', tipo: '' });
@@ -128,14 +127,12 @@ export class Actividadinsertcomponent implements OnInit {
       error: (err) => {
         console.log(err);
         if (err.status === 403) {
-          this.mensaje = 'Solo puedes asignar actividades sobre diagnósticos que tú validaste';
-        } else if (err.status === 404) {
-          this.mensaje = 'No existe un usuario con ese id';
+          this.mensaje = err.error?.message || 'Solo puedes asignar actividades a tus pacientes sobre diagnósticos que tú validaste';
         } else if (err.status === 400) {
           this.mensaje = err.error?.message ||
             'Datos no válidos: el usuario debe ser paciente y el diagnóstico debe existir y pertenecerle';
         } else {
-          this.mensaje = 'Error al registrar la actividad';
+          this.mensaje = err.error?.message || 'Error al registrar la actividad';
         }
         this.cdr.detectChanges();
       }

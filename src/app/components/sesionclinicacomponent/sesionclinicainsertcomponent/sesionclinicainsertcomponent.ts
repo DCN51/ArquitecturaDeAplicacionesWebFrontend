@@ -35,7 +35,7 @@ export class Sesionclinicainsertcomponent {
       next: (data: SesionClinicaDTO) => {
         this.enviando = false;
         this.sesionCreada = data;
-        this.mensaje = `Sesión ${data.sesionClinicaId} iniciada correctamente`;
+        this.mensaje = 'Sesión iniciada correctamente';
         this.cdr.detectChanges();
       },
       error: (err) => {

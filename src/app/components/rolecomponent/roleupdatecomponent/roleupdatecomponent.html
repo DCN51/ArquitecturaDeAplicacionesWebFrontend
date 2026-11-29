@@ -4,11 +4,6 @@
   <form [formGroup]="roleForm" (ngSubmit)="actualizarRol()">
 
     <mat-form-field class="campo">
-      <mat-label>ID</mat-label>
-      <input matInput formControlName="codigo" readonly>
-    </mat-form-field>
-
-    <mat-form-field class="campo">
       <mat-label>Nombre del rol</mat-label>
       <input matInput formControlName="nombre">
       <mat-hint>Se guarda en mayúsculas con el prefijo ROLE_</mat-hint>

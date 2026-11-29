@@ -4,10 +4,13 @@
   @if (!esPaciente) {
     <div class="buscador">
       <mat-form-field>
-        <mat-label>Id del paciente</mat-label>
-        <input matInput type="number" [(ngModel)]="usuarioId" (keyup.enter)="buscarHistorial()">
+        <mat-label>Paciente</mat-label>
+        <mat-select [(ngModel)]="usuarioId" (selectionChange)="buscarHistorial()">
+          @for (p of pacientes; track p.id) {
+            <mat-option [value]="p.id">{{ p.etiqueta }}</mat-option>
+          }
+        </mat-select>
       </mat-form-field>
-      <button matButton="filled" (click)="buscarHistorial()">Buscar</button>
     </div>
   }
 
@@ -21,16 +24,6 @@
 
   @if (lista.length > 0) {
     <table mat-table [dataSource]="lista" class="mat-elevation-z2">
-
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>Diagnóstico</th>
-        <td mat-cell *matCellDef="let element">{{ element.diagnosticoClinicoId }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="sesion">
-        <th mat-header-cell *matHeaderCellDef>Sesión</th>
-        <td mat-cell *matCellDef="let element">{{ element.sesionClinicaId }}</td>
-      </ng-container>
 
       <ng-container matColumnDef="fecha">
         <th mat-header-cell *matHeaderCellDef>Fecha</th>

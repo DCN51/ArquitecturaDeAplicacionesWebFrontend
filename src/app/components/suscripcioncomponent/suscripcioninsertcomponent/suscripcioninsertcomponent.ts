@@ -31,15 +31,14 @@ import { CatalogoPlanDTO } from '../../../models/CatalogoPlanDTO';
 })
 export class Suscripcioninsertcomponent implements OnInit {
   suscripcionForm: FormGroup;
-  // resetForm() limpia el formulario sin dejar los campos marcados en rojo
   @ViewChild(FormGroupDirective) formDir?: FormGroupDirective;
   planes: CatalogoPlanDTO[] = [];
   metodosPago: string[] = ['tarjeta', 'yape', 'plin'];
   planEsDePago: boolean = false;
   mensaje: string = '';
   suscripcionCreada: SuscripcionDTO | null = null;
-  verificando: boolean = true;       // mientras se revisa el plan actual
-  tienePlanPagado: boolean = false;  // si ya paga, debe usar Cambiar plan
+  verificando: boolean = true;
+  tienePlanPagado: boolean = false;
 
   constructor(
     private sS: Suscripcionservice,
@@ -58,13 +57,11 @@ export class Suscripcioninsertcomponent implements OnInit {
   ngOnInit(): void {
     this.revisarPlanActual();
     this.cargarPlanes();
-    // cada vez que cambia el plan elegido, se revisa si pide datos de pago
     this.suscripcionForm.get('catalogoPlanId')?.valueChanges.subscribe(id => {
       this.actualizarValidacionPago(id);
     });
   }
 
-  // Si el paciente ya tiene un plan pagado, no puede contratar otro
   revisarPlanActual(): void {
     this.sS.tienePlanPagado(this.loginService.getUserId()).subscribe({
       next: (pagado) => {
@@ -74,13 +71,12 @@ export class Suscripcioninsertcomponent implements OnInit {
       },
       error: (err) => {
         console.log(err);
-        this.verificando = false;   // si falla, el back igual valida al contratar
+        this.verificando = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  // Solo se muestran los planes activos (los trae el GET de planes)
   cargarPlanes(): void {
     this.cpS.getPlanes().subscribe({
       next: (data) => {
@@ -95,7 +91,6 @@ export class Suscripcioninsertcomponent implements OnInit {
     });
   }
 
-  // Método y referencia de pago: obligatorios solo si el plan cuesta más de 0
   actualizarValidacionPago(planId: number): void {
     const plan = this.planes.find(p => p.catalogoPlanId === planId);
     this.planEsDePago = !!plan && plan.precioMensualCatalogoPlan > 0;
@@ -117,7 +112,7 @@ export class Suscripcioninsertcomponent implements OnInit {
   }
 
   nombrePlan(id: number): string {
-    return this.planes.find(p => p.catalogoPlanId === id)?.nombreCatalogoPlan ?? `Plan ${id}`;
+    return this.planes.find(p => p.catalogoPlanId === id)?.nombreCatalogoPlan ?? 'Plan no disponible';
   }
 
   contratarPlan(): void {
@@ -127,7 +122,6 @@ export class Suscripcioninsertcomponent implements OnInit {
       return;
     }
 
-    // Fechas y estado no se envían: los asigna el back
     const s: SuscripcionDTO = {
       suscripcionId: 0,
       fechaInicio: null,
@@ -135,7 +129,7 @@ export class Suscripcioninsertcomponent implements OnInit {
       estadoSuscripcion: '',
       metodoPagoSuscripcion: this.planEsDePago ? this.suscripcionForm.value.metodoPago : null,
       referenciaPagoSuscripcion: this.planEsDePago ? this.suscripcionForm.value.referenciaPago : null,
-      usuarioId: this.loginService.getUserId(),   // el usuario que inició sesión
+      usuarioId: this.loginService.getUserId(),
       catalogoPlanId: this.suscripcionForm.value.catalogoPlanId
     };
 
@@ -144,7 +138,7 @@ export class Suscripcioninsertcomponent implements OnInit {
     this.sS.insert(s).subscribe({
       next: (data) => {
         this.suscripcionCreada = data;
-        this.tienePlanPagado = data.fechaFin !== null;   // ya no puede volver a contratar
+        this.tienePlanPagado = data.fechaFin !== null;
         this.mensaje = 'Plan contratado correctamente';
         this.formDir?.resetForm({ catalogoPlanId: '', metodoPago: '', referenciaPago: '' });
         this.cdr.detectChanges();
@@ -165,4 +159,4 @@ export class Suscripcioninsertcomponent implements OnInit {
       }
     });
   }
-}
+}

@@ -16,6 +16,9 @@ export class Asignacionpacienteservice {
   getAsignaciones(): Observable<AsignacionPacienteDTO[]> {
     return this.http.get<AsignacionPacienteDTO[]>(this.apiURL);
   }
+  misPacientes(): Observable<AsignacionPacienteDTO[]> {
+    return this.http.get<AsignacionPacienteDTO[]>(`${this.apiURL}/mis-pacientes`);
+  }
   insert(pacienteId: number, psicologoId: number): Observable<AsignacionPacienteDTO> {
     return this.http.post<AsignacionPacienteDTO>(this.apiURL, { pacienteId, psicologoId });
   }

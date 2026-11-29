@@ -1,14 +1,19 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Loginservice } from '../../../services/loginservice';
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Diagnosticoclinicoservice } from '../../../services/diagnosticoclinicoservice';
+import { Asignacionpacienteservice } from '../../../services/asignacionpacienteservice';
+import { Usersservice } from '../../../services/usersservice';
 import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
+import { AsignacionPacienteDTO } from '../../../models/AsignacionPacienteDTO';
+import { UserDTO } from '../../../models/UserDTO';
+import { OpcionPersona, armarOpcionesPersona } from '../../../core/opciones-persona';
 
 @Component({
   selector: 'app-diagnosticoclinicohistorialcomponent',
@@ -17,7 +22,7 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
     DatePipe,
     MatTableModule,
     MatFormFieldModule,
-    MatInputModule,
+    MatSelectModule,
     MatButtonModule,
     MatIconModule
   ],
@@ -26,12 +31,12 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
 })
 export class Diagnosticoclinicohistorialcomponent implements OnInit {
   usuarioId: number | null = null;
-  usuarioBuscado: number = 0;
+  pacientes: OpcionPersona[] = [];
   lista: DiagnosticoClinicoDTO[] = [];
   mensaje: string = '';
   mensajeAccion: string = '';
 
-  private baseColumns: string[] = ['id', 'sesion', 'fecha', 'resultado', 'riesgo', 'recomendacion', 'validacion'];
+  private baseColumns: string[] = ['fecha', 'resultado', 'riesgo', 'recomendacion', 'validacion'];
 
   get displayedColumns(): string[] {
     return this.esAdmin
@@ -47,30 +52,62 @@ export class Diagnosticoclinicohistorialcomponent implements OnInit {
     return this.loginService.hasAnyRole(['PACIENTE']);
   }
 
-  constructor(private loginService: Loginservice, private dcS: Diagnosticoclinicoservice, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private loginService: Loginservice,
+    private dcS: Diagnosticoclinicoservice,
+    private aS: Asignacionpacienteservice,
+    private uS: Usersservice,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
     if (this.esPaciente) {
       this.mensaje = 'Cargando...';
       this.cargarHistorial();
+    } else {
+      this.cargarPacientes();
     }
+  }
+
+  cargarPacientes(): void {
+    if (this.esAdmin) {
+      this.uS.getUsuarios().subscribe({
+        next: (data: UserDTO[]) => this.ponerPacientes(data
+          .filter(u => u.roleName.replace('ROLE_', '') === 'PACIENTE')
+          .map(u => ({ id: u.userId, nombre: `${u.firstName} ${u.lastName}`, correo: u.email }))),
+        error: (err) => this.mostrarError(err, 'Ocurrió un error al obtener los pacientes')
+      });
+    } else {
+      this.aS.misPacientes().subscribe({
+        next: (data: AsignacionPacienteDTO[]) => this.ponerPacientes(data
+          .map(a => ({ id: a.pacienteId, nombre: a.nombrePaciente }))),
+        error: (err) => this.mostrarError(err, 'Ocurrió un error al obtener tus pacientes')
+      });
+    }
+  }
+
+  private ponerPacientes(personas: { id: number, nombre: string, correo?: string }[]): void {
+    this.pacientes = armarOpcionesPersona(personas);
+    this.mensaje = this.pacientes.length > 0
+      ? ''
+      : (this.esAdmin ? 'No hay pacientes registrados' : 'Aún no tienes pacientes asignados');
+    this.cdr.detectChanges();
   }
 
   buscarHistorial(): void {
     this.mensajeAccion = '';
-    if (!this.usuarioId || this.usuarioId < 1) {
+    if (!this.usuarioId) {
       this.lista = [];
-      this.mensaje = 'Ingrese el id del paciente';
+      this.mensaje = 'Selecciona un paciente';
       return;
     }
-    this.usuarioBuscado = this.usuarioId;
     this.cargarHistorial();
   }
 
   cargarHistorial(): void {
     const consulta = this.esPaciente
       ? this.dcS.misDiagnosticos()
-      : this.dcS.historial(this.usuarioBuscado);
+      : this.dcS.historial(this.usuarioId!);
     consulta.subscribe({
       next: (data: DiagnosticoClinicoDTO[]) => {
         this.lista = data;
@@ -78,22 +115,25 @@ export class Diagnosticoclinicohistorialcomponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.log(err);
         this.lista = [];
-        if (err.status === 404) {
-          this.mensaje = err.error?.message || 'No existe el usuario ingresado';
-        } else if (err.status === 403 || err.status === 400) {
-          this.mensaje = err.error?.message || 'No puedes ver el historial de este paciente';
+        if (err.status === 403 || err.status === 400) {
+          this.mostrarError(err, 'No puedes ver el historial de este paciente');
         } else {
-          this.mensaje = err.error?.message || 'Ocurrió un error al consultar el historial';
+          this.mostrarError(err, 'Ocurrió un error al consultar el historial');
         }
-        this.cdr.detectChanges();
       }
     });
   }
 
+  private mostrarError(err: any, texto: string): void {
+    console.log(err);
+    this.mensaje = err.error?.message || texto;
+    this.cdr.detectChanges();
+  }
+
   eliminarDiagnostico(d: DiagnosticoClinicoDTO): void {
-    if (!confirm(`¿Seguro que deseas eliminar el diagnóstico ${d.diagnosticoClinicoId}?`)) {
+    const fecha = d.fechaDiagnostico ? formatDate(d.fechaDiagnostico, 'dd/MM/yyyy', 'en-US') : '';
+    if (!confirm(`¿Seguro que deseas eliminar el diagnóstico "${d.resultadoPrincipal}" del ${fecha}?`)) {
       return;
     }
 

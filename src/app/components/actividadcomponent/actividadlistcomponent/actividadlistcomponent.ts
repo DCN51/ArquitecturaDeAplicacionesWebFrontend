@@ -15,6 +15,9 @@ import { Actividadservice } from '../../../services/actividadservice';
 import { ActividadDTO } from '../../../models/ActividadDTO';
 import { Diagnosticoclinicoservice } from '../../../services/diagnosticoclinicoservice';
 import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
+import { Asignacionpacienteservice } from '../../../services/asignacionpacienteservice';
+import { AsignacionPacienteDTO } from '../../../models/AsignacionPacienteDTO';
+import { OpcionPersona, armarOpcionesPersona } from '../../../core/opciones-persona';
 
 @Component({
   selector: 'app-actividadlistcomponent',
@@ -36,24 +39,20 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
 })
 export class Actividadlistcomponent implements OnInit {
   usuarioId: number | null = null;
-  usuarioBuscado: number = 0;     // paciente cuya tabla se está mostrando
+  usuarioBuscado: number = 0;
 
-  // HUF47 - el psicólogo elige al paciente por su nombre (pacientes de los diagnósticos que validó)
-  pacientes: { id: number, nombre: string }[] = [];
+  pacientes: OpcionPersona[] = [];
   diagnosticos: DiagnosticoClinicoDTO[] = [];
   lista: ActividadDTO[] = [];
   mensaje: string = '';
   mensajeAccion: string = '';
 
-  // HUF40 - filtros ('' = todos)
   estadoFiltro: string = '';
-  desde: Date | null = null;   // se eligen en el calendario (DD/MM/AAAA)
+  desde: Date | null = null;
   hasta: Date | null = null;
 
-  // Ninguno ve el ID de la actividad (observación de la profesora)
   private baseColumns: string[] = ['titulo', 'tipo', 'asignada', 'estado', 'comentario'];
 
-  // El psicólogo ve el diagnóstico, editar y eliminar; el paciente solo completar
   get displayedColumns(): string[] {
     return this.esPsicologo
       ? ['titulo', 'tipo', 'diagnostico', 'asignada', 'estado', 'comentario', 'editar', 'eliminar']
@@ -72,10 +71,10 @@ export class Actividadlistcomponent implements OnInit {
     private loginService: Loginservice,
     private aS: Actividadservice,
     private dS: Diagnosticoclinicoservice,
+    private asS: Asignacionpacienteservice,
     private cdr: ChangeDetectorRef
   ) { }
 
-  // El paciente no escribe su id: se toma del usuario que inició sesión
   ngOnInit(): void {
     if (this.esPaciente) {
       this.usuarioBuscado = this.loginService.getUserId();
@@ -87,35 +86,34 @@ export class Actividadlistcomponent implements OnInit {
   }
 
   cargarPacientes(): void {
-    this.dS.validadosPorPsicologo(this.loginService.getUserId()).subscribe({
-      next: (data) => {
-        this.diagnosticos = data;
-        this.pacientes = [];
-        data.forEach(d => {
-          if (!this.pacientes.some(p => p.id === d.usuarioId)) {
-            this.pacientes.push({ id: d.usuarioId, nombre: d.nombrePaciente });
-          }
-        });
+    this.asS.misPacientes().subscribe({
+      next: (data: AsignacionPacienteDTO[]) => {
+        this.pacientes = armarOpcionesPersona(data.map(a => ({ id: a.pacienteId, nombre: a.nombrePaciente })));
         if (this.pacientes.length === 0) {
-          this.mensaje = 'Aún no tienes pacientes: primero valida un diagnóstico';
+          this.mensaje = 'Aún no tienes pacientes asignados';
         }
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.log(err);
-        this.mensaje = 'Ocurrió un error al obtener tus pacientes';
+        this.mensaje = err.error?.message || 'Ocurrió un error al obtener tus pacientes';
         this.cdr.detectChanges();
       }
     });
+    this.dS.validadosPorPsicologo(this.loginService.getUserId()).subscribe({
+      next: (data) => {
+        this.diagnosticos = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.log(err)
+    });
   }
 
-  // En vez del id del diagnóstico se muestra su resultado
   nombreDiagnostico(id: number): string {
     const d = this.diagnosticos.find(x => x.diagnosticoClinicoId === id);
-    return d ? d.resultadoPrincipal : String(id);
+    return d ? d.resultadoPrincipal : 'Diagnóstico no disponible';
   }
 
-  // Comentario: solo existe cuando el paciente completa la actividad
   textoComentario(a: ActividadDTO): string {
     if (a.feedback) {
       return a.feedback;
@@ -136,7 +134,7 @@ export class Actividadlistcomponent implements OnInit {
 
   buscarActividades(): void {
     this.mensajeAccion = '';
-    if (this.esPaciente) {   // el paciente siempre consulta sus propias actividades
+    if (this.esPaciente) {
       this.cargarActividades();
       return;
     }
@@ -150,7 +148,6 @@ export class Actividadlistcomponent implements OnInit {
   }
 
   cargarActividades(): void {
-    // HUF40: la fecha desde no puede ser mayor que la fecha hasta
     if (this.desde && this.hasta && this.desde > this.hasta) {
       this.lista = [];
       this.mensaje = 'La fecha desde no puede ser mayor que la fecha hasta';
@@ -158,7 +155,6 @@ export class Actividadlistcomponent implements OnInit {
     }
     this.aS.getActividades(this.usuarioBuscado, this.estadoFiltro, this.aTexto(this.desde), this.aTexto(this.hasta)).subscribe({
       next: (data) => {
-        // El psicólogo solo ve las actividades de los diagnósticos que él validó
         if (this.esPsicologo) {
           data = data.filter(a => this.diagnosticos.some(d => d.diagnosticoClinicoId === a.diagnosisId));
         }
@@ -191,7 +187,6 @@ export class Actividadlistcomponent implements OnInit {
     });
   }
 
-  // El back recibe las fechas como yyyy-MM-dd
   private aTexto(fecha: Date | null): string {
     if (!fecha) {
       return '';
@@ -201,7 +196,6 @@ export class Actividadlistcomponent implements OnInit {
     return `${fecha.getFullYear()}-${mes}-${dia}`;
   }
 
-  // HUF25 - solo actividades PENDIENTE
   eliminarActividad(a: ActividadDTO): void {
     if (!confirm(`¿Seguro que deseas eliminar la actividad "${a.title}"?`)) {
       return;

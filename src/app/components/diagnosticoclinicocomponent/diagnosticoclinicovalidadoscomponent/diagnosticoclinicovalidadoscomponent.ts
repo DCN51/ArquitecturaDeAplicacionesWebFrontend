@@ -3,11 +3,13 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { Loginservice } from '../../../services/loginservice';
 import { Diagnosticoclinicoservice } from '../../../services/diagnosticoclinicoservice';
+import { Psicologoservice } from '../../../services/psicologoservice';
 import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
+import { PsicologoDTO } from '../../../models/PsicologoDTO';
+import { OpcionPersona, armarOpcionesPersona } from '../../../core/opciones-persona';
 
 @Component({
   selector: 'app-diagnosticoclinicovalidadoscomponent',
@@ -16,19 +18,24 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
     DatePipe,
     MatTableModule,
     MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule
+    MatSelectModule
   ],
   templateUrl: './diagnosticoclinicovalidadoscomponent.html',
   styleUrl: './diagnosticoclinicovalidadoscomponent.css',
 })
 export class Diagnosticoclinicovalidadoscomponent implements OnInit {
   psicologoId: number | null = null;
+  psicologos: OpcionPersona[] = [];
   lista: DiagnosticoClinicoDTO[] = [];
   mensaje: string = '';
-  displayedColumns: string[] = ['id', 'paciente', 'sesion', 'resultado', 'riesgo', 'validacion'];
+  displayedColumns: string[] = ['paciente', 'fecha', 'resultado', 'riesgo', 'validacion'];
 
-  constructor(private loginService: Loginservice, private dcS: Diagnosticoclinicoservice, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private loginService: Loginservice,
+    private dcS: Diagnosticoclinicoservice,
+    private pS: Psicologoservice,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   get esPsicologo(): boolean {
     return this.loginService.hasAnyRole(['PSICOLOGO']);
@@ -39,13 +46,32 @@ export class Diagnosticoclinicovalidadoscomponent implements OnInit {
       this.psicologoId = this.loginService.getUserId();
       this.mensaje = 'Cargando...';
       this.buscarValidados();
+    } else {
+      this.cargarPsicologos();
     }
   }
 
+  cargarPsicologos(): void {
+    this.pS.getPsicologos().subscribe({
+      next: (data: PsicologoDTO[]) => {
+        this.psicologos = armarOpcionesPersona(data.map(p => ({
+          id: p.psicologoId, nombre: `${p.nombres} ${p.apellidos}`, correo: p.correoElectronico
+        })));
+        this.mensaje = this.psicologos.length > 0 ? '' : 'No hay psicólogos registrados';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.log(err);
+        this.mensaje = err.error?.message || 'Ocurrió un error al obtener los psicólogos';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   buscarValidados(): void {
-    if (!this.psicologoId || this.psicologoId < 1) {
+    if (!this.psicologoId) {
       this.lista = [];
-      this.mensaje = 'Ingrese el id del psicólogo';
+      this.mensaje = 'Selecciona un psicólogo';
       return;
     }
 

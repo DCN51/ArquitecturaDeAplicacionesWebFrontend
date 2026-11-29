@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,7 +26,7 @@ export class Sesionclinicahistorialcomponent implements OnInit {
   mensaje: string = 'Cargando...';
   mensajeAccion: string = '';
   sesionesConDiagnostico: Set<number> = new Set<number>();
-  displayedColumns: string[] = ['id', 'inicio', 'fin', 'estado', 'emocion', 'urgencia', 'derivacion', 'finalizar', 'diagnostico', 'eliminar'];
+  displayedColumns: string[] = ['inicio', 'fin', 'estado', 'emocion', 'urgencia', 'derivacion', 'finalizar', 'diagnostico', 'eliminar'];
 
   constructor(
     private scS: Sesionclinicaservice,
@@ -74,7 +74,7 @@ export class Sesionclinicahistorialcomponent implements OnInit {
   }
 
   eliminarSesion(s: SesionClinicaDTO): void {
-    if (!confirm(`¿Seguro que deseas eliminar la sesión ${s.sesionClinicaId}?`)) {
+    if (!confirm(`¿Seguro que deseas eliminar la sesión del ${s.fechaHoraInicio ? formatDate(s.fechaHoraInicio, 'dd/MM/yyyy HH:mm', 'en-US') : ''}?`)) {
       return;
     }
 

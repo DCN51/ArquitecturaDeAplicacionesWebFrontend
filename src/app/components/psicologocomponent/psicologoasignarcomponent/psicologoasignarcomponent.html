@@ -6,11 +6,11 @@
     <mat-form-field class="campo">
       <mat-label>Paciente</mat-label>
       <mat-select formControlName="pacienteId">
-        @for (p of pacientes; track p.userId) {
-          <mat-option [value]="p.userId">
-            {{ p.firstName }} {{ p.lastName }}
-            @if (psicologoActual(p.userId)) {
-              · actual: {{ psicologoActual(p.userId) }}
+        @for (p of pacientes; track p.id) {
+          <mat-option [value]="p.id">
+            {{ p.etiqueta }}
+            @if (psicologoActual(p.id)) {
+              · actual: {{ psicologoActual(p.id) }}
             }
           </mat-option>
         }
@@ -26,7 +26,7 @@
       <mat-select formControlName="psicologoId">
         @for (p of psicologos; track p.psicologoId) {
           <mat-option [value]="p.psicologoId">
-            {{ p.nombres }} {{ p.apellidos }} · {{ p.pacientesAsignados }} / {{ p.maxPacientes ?? 'sin capacidad' }}
+            {{ etiquetasPsicologo.get(p.psicologoId) }} · {{ p.pacientesAsignados }} / {{ p.maxPacientes ?? 'sin capacidad' }}
           </mat-option>
         }
       </mat-select>

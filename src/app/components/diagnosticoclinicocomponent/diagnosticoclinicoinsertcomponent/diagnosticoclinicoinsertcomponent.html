@@ -8,7 +8,7 @@
       <mat-select formControlName="sesionId">
         @for (s of sesiones; track s.sesionClinicaId) {
           <mat-option [value]="s.sesionClinicaId">
-            Sesión {{ s.sesionClinicaId }} · {{ s.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}
+            {{ s.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }} · {{ s.nombrePaciente }}
           </mat-option>
         }
       </mat-select>

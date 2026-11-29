@@ -2,19 +2,17 @@
   <h2>{{ esPaciente ? 'Mis actividades' : 'Actividades recomendadas' }}</h2>
 
   <div class="buscador">
-    <!-- Solo el psicólogo elige qué paciente consultar -->
     @if (esPsicologo) {
       <mat-form-field>
         <mat-label>Paciente</mat-label>
         <mat-select [(ngModel)]="usuarioId" (selectionChange)="buscarActividades()">
           @for (p of pacientes; track p.id) {
-            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+            <mat-option [value]="p.id">{{ p.etiqueta }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
     }
 
-    <!-- HUF40: filtros por estado y fecha de asignación -->
     <mat-form-field>
       <mat-label>Estado</mat-label>
       <mat-select [(ngModel)]="estadoFiltro">

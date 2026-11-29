@@ -31,15 +31,14 @@ import { CatalogoPlanDTO } from '../../../models/CatalogoPlanDTO';
 })
 export class Suscripcioncambiarcomponent implements OnInit {
   cambioForm: FormGroup;
-  // resetForm() limpia el formulario sin dejar los campos marcados en rojo
   @ViewChild(FormGroupDirective) formDir?: FormGroupDirective;
   planes: CatalogoPlanDTO[] = [];
   metodosPago: string[] = ['tarjeta', 'yape', 'plin'];
   planEsDePago: boolean = false;
   mensaje: string = '';
   nuevaSuscripcion: SuscripcionDTO | null = null;
-  verificando: boolean = true;       // mientras se revisa el plan actual
-  tienePlanPagado: boolean = false;  // con el free debe usar Contratar plan
+  verificando: boolean = true;
+  tienePlanPagado: boolean = false;
 
   constructor(
     private sS: Suscripcionservice,
@@ -58,13 +57,11 @@ export class Suscripcioncambiarcomponent implements OnInit {
   ngOnInit(): void {
     this.revisarPlanActual();
     this.cargarPlanes();
-    // cada vez que cambia el plan elegido, se revisa si pide datos de pago
     this.cambioForm.get('catalogoPlanId')?.valueChanges.subscribe(id => {
       this.actualizarValidacionPago(id);
     });
   }
 
-  // Solo puede cambiar de plan quien ya paga uno (con el free se usa Contratar plan)
   revisarPlanActual(): void {
     this.sS.tienePlanPagado(this.loginService.getUserId()).subscribe({
       next: (pagado) => {
@@ -80,7 +77,6 @@ export class Suscripcioncambiarcomponent implements OnInit {
     });
   }
 
-  // Solo se muestran los planes activos
   cargarPlanes(): void {
     this.cpS.getPlanes().subscribe({
       next: (data) => {
@@ -95,7 +91,6 @@ export class Suscripcioncambiarcomponent implements OnInit {
     });
   }
 
-  // Método y referencia de pago: obligatorios solo si el plan cuesta más de 0
   actualizarValidacionPago(planId: number): void {
     const plan = this.planes.find(p => p.catalogoPlanId === planId);
     this.planEsDePago = !!plan && plan.precioMensualCatalogoPlan > 0;
@@ -118,7 +113,7 @@ export class Suscripcioncambiarcomponent implements OnInit {
 
   nombrePlan(id: number): string {
     const plan = this.planes.find(p => p.catalogoPlanId === id);
-    return plan ? plan.nombreCatalogoPlan : `Plan ${id}`;
+    return plan ? plan.nombreCatalogoPlan : 'Plan no disponible';
   }
 
   cambiarDePlan(): void {
@@ -128,7 +123,6 @@ export class Suscripcioncambiarcomponent implements OnInit {
       return;
     }
 
-    // Fechas y estado no se envían: los asigna el back
     const s: SuscripcionDTO = {
       suscripcionId: 0,
       fechaInicio: null,
@@ -136,7 +130,7 @@ export class Suscripcioncambiarcomponent implements OnInit {
       estadoSuscripcion: '',
       metodoPagoSuscripcion: this.planEsDePago ? this.cambioForm.value.metodoPago : null,
       referenciaPagoSuscripcion: this.planEsDePago ? this.cambioForm.value.referenciaPago : null,
-      usuarioId: this.loginService.getUserId(),   // el usuario que inició sesión
+      usuarioId: this.loginService.getUserId(),
       catalogoPlanId: this.cambioForm.value.catalogoPlanId
     };
 
@@ -145,7 +139,7 @@ export class Suscripcioncambiarcomponent implements OnInit {
     this.sS.cambiarPlan(s).subscribe({
       next: (data) => {
         this.nuevaSuscripcion = data;
-        this.tienePlanPagado = data.fechaFin !== null;   // si bajó al free, ahora le toca Contratar
+        this.tienePlanPagado = data.fechaFin !== null;
         this.mensaje = 'Plan cambiado correctamente';
         this.formDir?.resetForm({ catalogoPlanId: '', metodoPago: '', referenciaPago: '' });
         this.cdr.detectChanges();
@@ -154,7 +148,6 @@ export class Suscripcioncambiarcomponent implements OnInit {
         console.log(err);
         const mensajeBack = err.error?.message;
         if (err.status === 404) {
-          // puede ser "No existe el usuario con el id: X" o "No tienes una suscripción activa"
           this.mensaje = mensajeBack || 'No tienes una suscripción activa';
         } else if (err.status === 400) {
           this.mensaje = mensajeBack || 'Ya estás suscrito a este plan';
@@ -165,4 +158,4 @@ export class Suscripcioncambiarcomponent implements OnInit {
       }
     });
   }
-}
+}

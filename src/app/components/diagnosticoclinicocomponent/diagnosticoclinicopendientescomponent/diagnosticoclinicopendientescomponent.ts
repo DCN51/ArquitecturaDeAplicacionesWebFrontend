@@ -19,7 +19,7 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
   mensajeAccion: string = '';
   cargando: boolean = true;
 
-  private baseColumns: string[] = ['id', 'paciente', 'sesion', 'fecha', 'resultado', 'riesgo'];
+  private baseColumns: string[] = ['paciente', 'fecha', 'resultado', 'riesgo'];
 
   get displayedColumns(): string[] {
     return this.esPsicologo
@@ -55,7 +55,7 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
   }
 
   validarDiagnostico(d: DiagnosticoClinicoDTO): void {
-    if (!confirm(`¿Seguro que deseas validar el diagnóstico ${d.diagnosticoClinicoId}?`)) {
+    if (!confirm(`¿Seguro que deseas validar el diagnóstico "${d.resultadoPrincipal}" de ${d.nombrePaciente}?`)) {
       return;
     }
 

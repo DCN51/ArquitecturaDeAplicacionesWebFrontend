@@ -4,12 +4,6 @@
   <form [formGroup]="usuarioForm" (ngSubmit)="actualizarUsuario()">
 
     <div class="fila">
-      @if (!esMiPerfil) {
-        <mat-form-field class="campo">
-          <mat-label>ID</mat-label>
-          <input matInput formControlName="codigo" readonly>
-        </mat-form-field>
-      }
       <mat-form-field class="campo">
         <mat-label>Usuario</mat-label>
         <input matInput formControlName="username" readonly>

@@ -4,7 +4,7 @@
   <form [formGroup]="actividadForm" (ngSubmit)="insertarActividad()">
 
     @if (sinDiagnosticos) {
-      <p class="mensaje">Aún no has validado diagnósticos. Valida uno en "Diagnósticos → Pendientes" para poder asignar actividades.</p>
+      <p class="mensaje">Ninguno de tus pacientes asignados tiene un diagnóstico validado por ti. Valida uno en "Diagnósticos → Pendientes" para poder asignar actividades.</p>
     }
 
     <div class="fila">
@@ -12,7 +12,7 @@
         <mat-label>Paciente</mat-label>
         <mat-select formControlName="usuarioId">
           @for (p of pacientes; track p.id) {
-            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+            <mat-option [value]="p.id">{{ p.etiqueta }}</mat-option>
           }
         </mat-select>
         @if (actividadForm.get('usuarioId')?.hasError('required')) {

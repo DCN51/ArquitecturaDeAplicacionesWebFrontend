@@ -19,11 +19,10 @@ import { UserDTO } from '../../../models/UserDTO';
 })
 export class Userslistcomponent implements OnInit {
   dataSource: UserDTO[] = [];
-  displayedColumns: string[] = ['id', 'username', 'nombre', 'email', 'rol', 'estado', 'editar', 'desactivar'];
-  mensaje: string = '';        // error al cargar la lista
-  mensajeAccion: string = '';  // resultado de desactivar
+  displayedColumns: string[] = ['username', 'nombre', 'email', 'rol', 'estado', 'editar', 'desactivar'];
+  mensaje: string = '';
+  mensajeAccion: string = '';
 
-  // HUF39 - filtros (null / '' = todos)
   roles: RoleDTO[] = [];
   rolFiltro: number | null = null;
   estadoFiltro: string = '';
@@ -39,7 +38,6 @@ export class Userslistcomponent implements OnInit {
     return this.rolFiltro !== null || this.estadoFiltro !== '';
   }
 
-  // Roles para el filtro
   cargarRoles(): void {
     this.rS.getRoles().subscribe({
       next: (data) => {
@@ -57,7 +55,6 @@ export class Userslistcomponent implements OnInit {
     this.listarUsuarios();
   }
 
-  // Lista con los filtros elegidos (también se usa después de desactivar)
   listarUsuarios(): void {
     this.uS.getUsuarios(this.rolFiltro, this.estadoFiltro).subscribe({
       next: (data) => {
@@ -77,7 +74,6 @@ export class Userslistcomponent implements OnInit {
     return nombre.replace('ROLE_', '');
   }
 
-  // HUF20
   desactivarUsuario(u: UserDTO): void {
     if (!confirm(`¿Seguro que deseas desactivar la cuenta de "${u.username}"?`)) {
       return;
@@ -86,7 +82,7 @@ export class Userslistcomponent implements OnInit {
     this.uS.desactivar(u.userId).subscribe({
       next: () => {
         this.mensajeAccion = 'Cuenta desactivada correctamente';
-        this.listarUsuarios();   // la cuenta sigue en la lista, ahora como INACTIVO
+        this.listarUsuarios();
       },
       error: (err) => {
         console.log(err);

@@ -98,7 +98,7 @@ export class Diagnosticoclinicoinsertcomponent implements OnInit {
 
     this.dcS.insert(diagnostico).subscribe({
       next: (data: DiagnosticoClinicoDTO) => {
-        this.mensaje = `Diagnóstico ${data.diagnosticoClinicoId} registrado correctamente`;
+        this.mensaje = 'Diagnóstico registrado correctamente';
         this.sesiones = this.sesiones.filter(s => s.sesionClinicaId !== data.sesionClinicaId);
         this.diagnosticoForm.reset({
           sesionId: null, resultado: '', descripcion: '', riesgo: '', recomendacion: ''

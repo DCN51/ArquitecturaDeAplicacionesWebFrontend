@@ -14,11 +14,10 @@ import { RoleDTO } from '../../../models/RoleDTO';
 })
 export class Rolelistcomponent implements OnInit {
   dataSource: RoleDTO[] = [];
-  displayedColumns: string[] = ['id', 'nombre', 'editar', 'eliminar'];
-  mensaje: string = '';        // error al cargar la lista
-  mensajeAccion: string = '';  // resultado de eliminar
+  displayedColumns: string[] = ['nombre', 'editar', 'eliminar'];
+  mensaje: string = '';
+  mensajeAccion: string = '';
 
-  // Roles que usa la aplicación: no se editan ni se eliminan
   private rolesDelSistema: string[] = ['ROLE_ADMINISTRADOR', 'ROLE_PSICOLOGO', 'ROLE_PACIENTE'];
 
   constructor(private rS: Roleservice, private cdr: ChangeDetectorRef) { }
@@ -27,7 +26,6 @@ export class Rolelistcomponent implements OnInit {
     this.listarRoles();
   }
 
-  // HUF18
   listarRoles(): void {
     this.rS.getRoles().subscribe({
       next: (data) => {
@@ -43,7 +41,6 @@ export class Rolelistcomponent implements OnInit {
     });
   }
 
-  // "ROLE_PACIENTE" -> "PACIENTE"
   nombreRol(nombre: string): string {
     return nombre.replace('ROLE_', '');
   }
@@ -52,7 +49,6 @@ export class Rolelistcomponent implements OnInit {
     return this.rolesDelSistema.includes(role.name);
   }
 
-  // HUF45
   eliminarRol(role: RoleDTO): void {
     if (!confirm(`¿Seguro que deseas eliminar el rol "${this.nombreRol(role.name)}"?`)) {
       return;

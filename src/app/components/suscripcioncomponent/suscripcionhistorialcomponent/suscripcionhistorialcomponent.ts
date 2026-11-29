@@ -21,16 +21,14 @@ import { CatalogoPlanDTO } from '../../../models/CatalogoPlanDTO';
   styleUrl: './suscripcionhistorialcomponent.css',
 })
 export class Suscripcionhistorialcomponent implements OnInit {
-  usuarioId: number = 0;          // el usuario que inició sesión
+  usuarioId: number = 0;
   lista: SuscripcionDTO[] = [];
   mensaje: string = '';
-  mensajeAccion: string = '';     // resultado de cancelar (HUF07)
+  mensajeAccion: string = '';
   planes: CatalogoPlanDTO[] = [];
 
-  // Columnas que ven todos
   private baseColumns: string[] = ['plan', 'inicio', 'fin', 'estado'];
 
-  // Solo el paciente ve cancelar
   get displayedColumns(): string[] {
     return this.esPaciente
       ? [...this.baseColumns, 'cancelar']
@@ -48,7 +46,6 @@ export class Suscripcionhistorialcomponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
-  // HUF08 - el historial se carga solo al abrir la pantalla
   ngOnInit(): void {
     this.usuarioId = this.loginService.getUserId();
     this.cargarHistorial();
@@ -57,7 +54,7 @@ export class Suscripcionhistorialcomponent implements OnInit {
   cargarHistorial(): void {
     this.sS.historial(this.usuarioId).subscribe({
       next: (data: SuscripcionDTO[]) => {
-        this.lista = data;   // el back ya las ordena de la más reciente a la más antigua
+        this.lista = data;
         this.mensaje = data.length > 0 ? '' : 'No tienes suscripciones registradas';
         this.cargarNombresPlanes(data);
         this.cdr.detectChanges();
@@ -71,7 +68,6 @@ export class Suscripcionhistorialcomponent implements OnInit {
     });
   }
 
-  // HUF07 - solo se llama desde la fila "activa" de un plan pagado (el free no se cancela)
   cancelarSuscripcion(s: SuscripcionDTO): void {
     const nombre = this.nombrePlan(s.catalogoPlanId);
     if (!confirm(`¿Seguro que deseas cancelar tu suscripción al plan "${nombre}"?`)) {
@@ -81,7 +77,7 @@ export class Suscripcionhistorialcomponent implements OnInit {
     this.sS.cancelar(this.usuarioId).subscribe({
       next: () => {
         this.mensajeAccion = 'Suscripción cancelada correctamente. Volviste al plan Free';
-        this.cargarHistorial();   // recarga la tabla: la fila pasa a "cancelada"
+        this.cargarHistorial();
       },
       error: (err) => {
         console.log(err);
@@ -97,7 +93,6 @@ export class Suscripcionhistorialcomponent implements OnInit {
     });
   }
 
-  // Por cada plan del historial que aún no tenemos, lo pide con GET /api/CatalogoPlan/{id}
   cargarNombresPlanes(lista: SuscripcionDTO[]): void {
     for (const s of lista) {
       const yaLoTengo = this.planes.some(p => p.catalogoPlanId === s.catalogoPlanId);
@@ -118,6 +113,6 @@ export class Suscripcionhistorialcomponent implements OnInit {
 
   nombrePlan(id: number): string {
     const plan = this.planes.find(p => p.catalogoPlanId === id);
-    return plan ? plan.nombreCatalogoPlan : `Plan ${id}`;
+    return plan ? plan.nombreCatalogoPlan : 'Plan no disponible';
   }
 }

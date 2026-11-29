@@ -11,6 +11,7 @@ import { Usersservice } from '../../../services/usersservice';
 import { AsignacionPacienteDTO } from '../../../models/AsignacionPacienteDTO';
 import { PsicologoDTO } from '../../../models/PsicologoDTO';
 import { UserDTO } from '../../../models/UserDTO';
+import { OpcionPersona, armarOpcionesPersona } from '../../../core/opciones-persona';
 
 @Component({
   selector: 'app-psicologoasignarcomponent',
@@ -20,7 +21,8 @@ import { UserDTO } from '../../../models/UserDTO';
 })
 export class Psicologoasignarcomponent implements OnInit {
   asignacionForm: FormGroup;
-  pacientes: UserDTO[] = [];
+  pacientes: OpcionPersona[] = [];
+  etiquetasPsicologo = new Map<number, string>();
   psicologos: PsicologoDTO[] = [];
   asignaciones: AsignacionPacienteDTO[] = [];
   displayedColumns: string[] = ['paciente', 'psicologo', 'fecha'];
@@ -49,7 +51,9 @@ export class Psicologoasignarcomponent implements OnInit {
   cargarPacientes(): void {
     this.uS.getUsuarios().subscribe({
       next: (data: UserDTO[]) => {
-        this.pacientes = data.filter(u => u.roleName.replace('ROLE_', '') === 'PACIENTE' && u.accountStatus === 'ACTIVO');
+        this.pacientes = armarOpcionesPersona(data
+          .filter(u => u.roleName.replace('ROLE_', '') === 'PACIENTE' && u.accountStatus === 'ACTIVO')
+          .map(u => ({ id: u.userId, nombre: `${u.firstName} ${u.lastName}`, correo: u.email })));
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -64,6 +68,9 @@ export class Psicologoasignarcomponent implements OnInit {
     this.pS.getPsicologos().subscribe({
       next: (data: PsicologoDTO[]) => {
         this.psicologos = data.filter(p => p.estadoVerificacion === 'VERIFICADO' && p.estadoCuenta === 'ACTIVO');
+        this.etiquetasPsicologo = new Map(armarOpcionesPersona(this.psicologos.map(p => ({
+          id: p.psicologoId, nombre: `${p.nombres} ${p.apellidos}`, correo: p.correoElectronico
+        }))).map(o => [o.id, o.etiqueta]));
         this.cdr.detectChanges();
       },
       error: (err) => {
