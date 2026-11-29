@@ -17,10 +17,6 @@ MindHealth, una plataforma de bienestar emocional que conecta a pacientes y psic
 - Reportes de suscriptores por plan y suscripciones próximas a vencer.
 - Chat de acompañamiento con Gemini, con reintento y modelo de respaldo ante algunos errores del servicio.
 
-## Corrección de MG
-
-Se corrigió la visualización de las actividades recomendadas para facilitar su consulta y gestión por parte de los usuarios.
-
 ## Tecnologías
 
 - Angular 21 y TypeScript
@@ -52,14 +48,6 @@ ng s
 
 La aplicación se sirve con la configuración de desarrollo, que usa `src/environments/environment.development.ts`.
 
-## Comandos
-
-| Comando | Descripción |
-| --- | --- |
-| `npm start` | Inicia el servidor de desarrollo de Angular. |
-| `npm run build` | Genera la compilación de producción en `dist/`. |
-| `npm run watch` | Compila en modo de desarrollo y observa cambios. |
-| `npm test` | Ejecuta las pruebas del proyecto. |
 
 ## Configuración
 
