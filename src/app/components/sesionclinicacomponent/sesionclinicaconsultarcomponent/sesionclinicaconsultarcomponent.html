@@ -1,0 +1,45 @@
+<div class="container">
+  <h2>Consultar sesión clínica</h2>
+
+  <div class="buscador">
+    <mat-form-field>
+      <mat-label>Sesión</mat-label>
+      <mat-select [(ngModel)]="sesionId">
+        @for (s of sesiones; track s.sesionClinicaId) {
+          <mat-option [value]="s.sesionClinicaId">
+            {{ s.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }} · {{ s.estado === 'en_curso' ? 'En curso' : 'Finalizada' }}{{ s.emocionDetectada ? ' · ' + s.emocionDetectada : '' }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button matButton="filled" type="button" (click)="buscarSesion()">Buscar</button>
+  </div>
+
+  @if (sesion) {
+    <mat-card class="ficha" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Sesión del {{ sesion.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <dl>
+          <dt>Inicio</dt>
+          <dd>{{ sesion.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}</dd>
+          <dt>Fin</dt>
+          <dd>{{ sesion.fechaHoraFin ? (sesion.fechaHoraFin | date:'dd/MM/yyyy HH:mm') : '-' }}</dd>
+          <dt>Emoción</dt>
+          <dd>{{ sesion.emocionDetectada || '-' }}</dd>
+          <dt>Nivel de urgencia</dt>
+          <dd><span [class]="sesion.nivelUrgencia">{{ sesion.nivelUrgencia }}</span></dd>
+          <dt>Resumen</dt>
+          <dd>{{ sesion.resumenIa || '-' }}</dd>
+          <dt>Derivación</dt>
+          <dd>{{ sesion.requiereDerivacion ? 'Requiere derivación' : 'No' }}</dd>
+          <dt>Estado</dt>
+          <dd><span [class]="sesion.estado">{{ sesion.estado === 'en_curso' ? 'En curso' : 'Finalizada' }}</span></dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  } @else if (mensaje) {
+    <p class="mensaje">{{ mensaje }}</p>
+  }
+</div>
