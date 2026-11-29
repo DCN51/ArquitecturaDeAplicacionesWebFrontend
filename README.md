@@ -38,8 +38,6 @@ Instala las dependencias:
 npm install
 ```
 
-Configura Gemini creando `src/environments/gemini.ts` a partir de `src/environments/gemini.example.ts` y completando `apiKey` y `model`. Este archivo está excluido de Git.
-
 Inicia el servidor de desarrollo:
 
 ```bash
@@ -69,7 +67,6 @@ ng s
 ## Estructura del código
 
 - `src/app/components/`: pantallas y componentes de la aplicación.
-- 
 ## Créditos
 MIND HEALTH 2026
 
