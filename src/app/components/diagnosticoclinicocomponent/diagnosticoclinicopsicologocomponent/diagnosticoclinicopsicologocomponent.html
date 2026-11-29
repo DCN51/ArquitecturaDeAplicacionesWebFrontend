@@ -7,7 +7,7 @@
         <mat-label>Psicólogo</mat-label>
         <mat-select [(ngModel)]="psicologoId">
           @for (p of psicologos; track p.userId) {
-            <mat-option [value]="p.userId">{{ nombre(p) }}</mat-option>
+            <mat-option [value]="p.userId">{{ urS.nombreCompleto(p) }}</mat-option>
           }
         </mat-select>
       </mat-form-field>

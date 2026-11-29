@@ -27,7 +27,7 @@ export class Diagnosticoclinicoconsultarcomponent implements OnInit {
 
   constructor(
     private loginService: Loginservice,
-    private urS: Usuariorolservice,
+    protected urS: Usuariorolservice,
     private dcS: Diagnosticoclinicoservice,
     private cdr: ChangeDetectorRef
   ) { }
@@ -38,9 +38,9 @@ export class Diagnosticoclinicoconsultarcomponent implements OnInit {
 
   ngOnInit(): void {
     if (this.esPsicologo) {
-      this.urS.listarPorRol('ROLE_PACIENTE').subscribe({
+      this.urS.listarPacientes().subscribe({
         next: (data: UserDTO[]) => {
-          this.pacientes = [...data].sort((a, b) => this.nombre(a).localeCompare(this.nombre(b)));
+          this.pacientes = data;
           this.cdr.detectChanges();
         },
         error: () => {
@@ -51,10 +51,6 @@ export class Diagnosticoclinicoconsultarcomponent implements OnInit {
     } else {
       this.cargarDiagnosticos(this.loginService.getUserId());
     }
-  }
-
-  nombre(u: UserDTO): string {
-    return `${u.firstName} ${u.lastName}`.trim();
   }
 
   elegirPaciente(): void {
@@ -93,8 +89,8 @@ export class Diagnosticoclinicoconsultarcomponent implements OnInit {
         this.mensaje = '';
         this.cdr.detectChanges();
       },
-      error: () => {
-        this.mensaje = 'Diagnóstico no encontrado';
+      error: (err) => {
+        this.mensaje = err.status === 404 ? 'Diagnóstico no encontrado' : 'No se pudo cargar la información. Intenta de nuevo';
         this.cdr.detectChanges();
       }
     });

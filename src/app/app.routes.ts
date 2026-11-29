@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { inicioDiagnosticos, inicioSesiones } from './core/redirects/inicio-clinico';
 import { Logincomponent } from './components/logincomponent/logincomponent';
 import { Registrercomponent } from './components/registrercomponent/registrercomponent';
 import { Panelcomponent } from './components/panelcomponent/panelcomponent';
@@ -86,10 +87,10 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['PACIENTE', 'PSICOLOGO'] },
     children: [
-      { path: '', redirectTo: 'listar', pathMatch: 'full' },
+      { path: '', redirectTo: inicioSesiones, pathMatch: 'full' },
       { path: 'insertar', component: Sesionclinicainsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'listar', component: Sesionclinicalistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
-      { path: 'historial', redirectTo: 'listar', pathMatch: 'full' },
+      { path: 'historial', redirectTo: inicioSesiones, pathMatch: 'full' },
       { path: 'consultar', component: Sesionclinicaconsultarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'derivaciones', component: Sesionclinicaderivacionescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO'] } },
@@ -102,7 +103,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['PACIENTE', 'PSICOLOGO', 'ADMINISTRADOR'] },
     children: [
-      { path: '', redirectTo: 'listar', pathMatch: 'full' },
+      { path: '', redirectTo: inicioDiagnosticos, pathMatch: 'full' },
       { path: 'insertar', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'listar', component: Diagnosticoclinicolistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'] } },

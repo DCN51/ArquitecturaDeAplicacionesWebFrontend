@@ -5,6 +5,13 @@
     <p class="mensaje">{{ mensajeAccion }}</p>
   }
 
+  @if (errorDiagnosticos) {
+    <div class="botones">
+      <p class="mensaje">No se pudo verificar qué sesiones ya tienen diagnóstico. "Generar diagnóstico" queda deshabilitado hasta confirmarlo.</p>
+      <button matButton type="button" (click)="cargarDiagnosticos()">Reintentar</button>
+    </div>
+  }
+
   @if (cargando) {
     <p class="mensaje">Cargando...</p>
   } @else if (mensaje) {
@@ -66,7 +73,7 @@
             @if (tieneDiagnostico(element)) {
               <span class="validado">Registrado</span>
             } @else {
-              <button matIconButton aria-label="Generar diagnóstico" [routerLink]="['/diagnosticos/insertar', element.sesionClinicaId]">
+              <button matIconButton aria-label="Generar diagnóstico" [disabled]="!diagnosticosCargados" [routerLink]="['/diagnosticos/insertar', element.sesionClinicaId]">
                 <mat-icon>note_add</mat-icon>
               </button>
             }

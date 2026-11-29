@@ -22,6 +22,8 @@ export class Sesionclinicalistcomponent implements OnInit {
   mensajeAccion: string = '';
   cargando: boolean = true;
   sesionesConDiagnostico: Set<number> = new Set<number>();
+  diagnosticosCargados: boolean = false;
+  errorDiagnosticos: boolean = false;
   displayedColumns: string[] = ['inicio', 'fin', 'estado', 'emocion', 'urgencia', 'derivacion', 'finalizar', 'diagnostico', 'eliminar'];
 
   constructor(
@@ -54,13 +56,16 @@ export class Sesionclinicalistcomponent implements OnInit {
   }
 
   cargarDiagnosticos(): void {
+    this.diagnosticosCargados = false;
+    this.errorDiagnosticos = false;
     this.dcS.listarPorUsuario(this.loginService.getUserId()).subscribe({
       next: (data: DiagnosticoClinicoDTO[]) => {
         this.sesionesConDiagnostico = new Set<number>(data.map(d => d.sesionClinicaId));
+        this.diagnosticosCargados = true;
         this.cdr.detectChanges();
       },
       error: () => {
-        this.sesionesConDiagnostico = new Set<number>();
+        this.errorDiagnosticos = true;
         this.cdr.detectChanges();
       }
     });

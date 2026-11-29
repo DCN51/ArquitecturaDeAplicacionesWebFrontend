@@ -27,7 +27,7 @@ export class Diagnosticoclinicopsicologocomponent implements OnInit {
 
   constructor(
     private loginService: Loginservice,
-    private urS: Usuariorolservice,
+    protected urS: Usuariorolservice,
     private dcS: Diagnosticoclinicoservice,
     private cdr: ChangeDetectorRef
   ) { }
@@ -38,9 +38,9 @@ export class Diagnosticoclinicopsicologocomponent implements OnInit {
 
   ngOnInit(): void {
     if (this.esAdmin) {
-      this.urS.listarPorRol('ROLE_PSICOLOGO').subscribe({
+      this.urS.listarPsicologos().subscribe({
         next: (data: UserDTO[]) => {
-          this.psicologos = [...data].sort((a, b) => this.nombre(a).localeCompare(this.nombre(b)));
+          this.psicologos = data;
           this.cdr.detectChanges();
         },
         error: () => {
@@ -51,10 +51,6 @@ export class Diagnosticoclinicopsicologocomponent implements OnInit {
     } else {
       this.listarValidados(this.loginService.getUserId());
     }
-  }
-
-  nombre(u: UserDTO): string {
-    return `${u.firstName} ${u.lastName}`.trim();
   }
 
   buscarValidados(): void {

@@ -27,7 +27,7 @@ export class Diagnosticoclinicolistcomponent implements OnInit {
 
   constructor(
     private loginService: Loginservice,
-    private urS: Usuariorolservice,
+    protected urS: Usuariorolservice,
     private dcS: Diagnosticoclinicoservice,
     private cdr: ChangeDetectorRef
   ) { }
@@ -45,9 +45,9 @@ export class Diagnosticoclinicolistcomponent implements OnInit {
   }
 
   cargarPacientes(): void {
-    this.urS.listarPorRol('ROLE_PACIENTE').subscribe({
+    this.urS.listarPacientes().subscribe({
       next: (data: UserDTO[]) => {
-        this.pacientes = [...data].sort((a, b) => this.nombre(a).localeCompare(this.nombre(b)));
+        this.pacientes = data;
         this.cdr.detectChanges();
       },
       error: () => {
@@ -55,10 +55,6 @@ export class Diagnosticoclinicolistcomponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
-  }
-
-  nombre(u: UserDTO): string {
-    return `${u.firstName} ${u.lastName}`.trim();
   }
 
   buscarDiagnosticos(): void {

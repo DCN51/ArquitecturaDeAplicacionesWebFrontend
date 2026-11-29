@@ -47,7 +47,7 @@ export class Sesionclinicainsertcomponent {
         if (err.status === 409) {
           this.mensaje = 'Ya tienes una sesión en curso';
         } else if (err.status === 404) {
-          this.mensaje = 'No existe un usuario con ese id';
+          this.mensaje = 'No se encontró tu cuenta';
         } else {
           this.mensaje = 'Error al iniciar la sesión';
         }

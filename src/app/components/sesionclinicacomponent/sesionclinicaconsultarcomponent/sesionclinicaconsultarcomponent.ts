@@ -54,8 +54,8 @@ export class Sesionclinicaconsultarcomponent implements OnInit {
         this.mensaje = '';
         this.cdr.detectChanges();
       },
-      error: () => {
-        this.mensaje = 'Sesión no encontrada';
+      error: (err) => {
+        this.mensaje = err.status === 404 ? 'Sesión no encontrada' : 'No se pudo cargar la información. Intenta de nuevo';
         this.cdr.detectChanges();
       }
     });
