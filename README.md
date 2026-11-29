@@ -25,8 +25,6 @@ Se corrigió la visualización de las actividades recomendadas para facilitar su
 
 - Angular 21 y TypeScript
 - Angular Material y Angular CDK
-- RxJS
-- Chart.js y ng2-charts
 - API REST externa para usuarios, sesiones, actividades, suscripciones y demás datos de la aplicación
 - Gemini para el chat de acompañamiento
 
@@ -41,7 +39,7 @@ Se corrigió la visualización de las actividades recomendadas para facilitar su
 Instala las dependencias:
 
 ```bash
-npm ci
+npm install
 ```
 
 Configura Gemini creando `src/environments/gemini.ts` a partir de `src/environments/gemini.example.ts` y completando `apiKey` y `model`. Este archivo está excluido de Git.
@@ -49,7 +47,7 @@ Configura Gemini creando `src/environments/gemini.ts` a partir de `src/environme
 Inicia el servidor de desarrollo:
 
 ```bash
-npm start
+ng s
 ```
 
 La aplicación se sirve con la configuración de desarrollo, que usa `src/environments/environment.development.ts`.
