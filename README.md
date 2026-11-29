@@ -69,6 +69,10 @@ ng s
 ## Estructura del código
 
 - `src/app/components/`: pantallas y componentes de la aplicación.
+- 
+## Créditos
+MIND HEALTH 2026
+
 - `src/app/services/`: comunicación con la API REST y Gemini.
 - `src/app/models/`: tipos de datos usados por la aplicación.
 - `src/app/core/`: guards e interceptores de autenticación, además de utilidades compartidas.
