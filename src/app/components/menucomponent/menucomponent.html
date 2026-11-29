@@ -63,7 +63,7 @@
     <button matButton [matMenuTriggerFor]="menu4">Diagnósticos</button>
     <mat-menu #menu4="matMenu">
       @if (esPaciente) {
-        <button mat-menu-item routerLink="/diagnosticos/insertar">Registrar</button>
+        <button mat-menu-item routerLink="/diagnosticos/insertar">Generar diagnóstico</button>
       }
       @if (esPaciente || esPsicologo) {
         <button mat-menu-item routerLink="/diagnosticos/listar">Historial</button>

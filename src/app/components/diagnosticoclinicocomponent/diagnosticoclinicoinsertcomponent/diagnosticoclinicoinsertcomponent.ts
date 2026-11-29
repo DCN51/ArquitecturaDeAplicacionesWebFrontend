@@ -1,18 +1,23 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { Loginservice } from '../../../services/loginservice';
+import { Sesionclinicaservice } from '../../../services/sesionclinicaservice';
 import { Diagnosticoclinicoservice } from '../../../services/diagnosticoclinicoservice';
 import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
+import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
 
 @Component({
   selector: 'app-diagnosticoclinicoinsertcomponent',
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    DatePipe,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -24,16 +29,24 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
 export class Diagnosticoclinicoinsertcomponent implements OnInit {
   diagnosticoForm: FormGroup;
   mensaje: string = '';
-  niveles: string[] = ['bajo', 'medio', 'alto', 'critico'];
+  sesiones: SesionClinicaDTO[] = [];
+  niveles: { valor: string; etiqueta: string }[] = [
+    { valor: 'bajo', etiqueta: 'Bajo' },
+    { valor: 'medio', etiqueta: 'Medio' },
+    { valor: 'alto', etiqueta: 'Alto' },
+    { valor: 'critico', etiqueta: 'Crítico' }
+  ];
 
   constructor(
+    private loginService: Loginservice,
+    private scS: Sesionclinicaservice,
     private dcS: Diagnosticoclinicoservice,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
   ) {
     this.diagnosticoForm = this.fb.group({
-      sesionId: [null, [Validators.required, Validators.min(1)]],
+      sesionId: [null, Validators.required],
       resultado: ['', [Validators.required, Validators.maxLength(100)]],
       descripcion: [''],
       riesgo: ['', Validators.required],
@@ -43,12 +56,25 @@ export class Diagnosticoclinicoinsertcomponent implements OnInit {
 
   ngOnInit(): void {
     const sesionId = Number(this.route.snapshot.paramMap.get('sesionId'));
-    if (sesionId && !isNaN(sesionId)) {
-      this.diagnosticoForm.patchValue({ sesionId: sesionId });
-    }
+    this.scS.listarPorUsuario(this.loginService.getUserId()).subscribe({
+      next: (data: SesionClinicaDTO[]) => {
+        this.sesiones = [...data].sort((a, b) => (b.fechaHoraInicio ?? '').localeCompare(a.fechaHoraInicio ?? ''));
+        if (sesionId && this.sesiones.some(s => s.sesionClinicaId === sesionId)) {
+          this.diagnosticoForm.patchValue({ sesionId: sesionId });
+        }
+        if (data.length === 0) {
+          this.mensaje = 'No hay sesiones registradas';
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.mensaje = 'Ocurrió un error al cargar tus sesiones';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
-  insertarDiagnostico(): void {
+  generarDiagnostico(): void {
     if (this.diagnosticoForm.invalid || !this.diagnosticoForm.value.resultado.trim()) {
       this.diagnosticoForm.markAllAsTouched();
       this.mensaje = 'Complete todos los campos correctamente';
@@ -63,23 +89,22 @@ export class Diagnosticoclinicoinsertcomponent implements OnInit {
     diagnostico.recomendacionGeneral = this.diagnosticoForm.value.recomendacion?.trim() || null;
 
     this.dcS.insert(diagnostico).subscribe({
-      next: (data: DiagnosticoClinicoDTO) => {
-        this.mensaje = `Diagnóstico ${data.diagnosticoClinicoId} registrado correctamente`;
+      next: () => {
+        this.mensaje = 'Diagnóstico generado correctamente';
         this.diagnosticoForm.reset({
           sesionId: null, resultado: '', descripcion: '', riesgo: '', recomendacion: ''
         });
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.log(err);
         if (err.status === 409) {
-          this.mensaje = 'Esta sesión ya tiene un diagnóstico';
+          this.mensaje = 'La sesión ya tiene un diagnóstico';
+        } else if (err.status === 400) {
+          this.mensaje = 'Solo se puede diagnosticar una sesión finalizada';
         } else if (err.status === 404) {
           this.mensaje = 'Sesión no encontrada';
-        } else if (err.status === 400) {
-          this.mensaje = err.error?.message || 'Solo se puede diagnosticar una sesión finalizada';
         } else {
-          this.mensaje = 'Error al registrar el diagnóstico';
+          this.mensaje = 'Error al generar el diagnóstico';
         }
         this.cdr.detectChanges();
       }
