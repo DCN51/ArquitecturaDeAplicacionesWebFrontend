@@ -46,8 +46,6 @@ Inicia el servidor de desarrollo:
 ng s
 ```
 
-La aplicación se sirve con la configuración de desarrollo, que usa `src/environments/environment.development.ts`.
-
 
 ## Configuración
 
@@ -67,7 +65,6 @@ La aplicación se sirve con la configuración de desarrollo, que usa `src/enviro
 | `/sesiones`, `/actividades` | Paciente o psicólogo |
 | `/roles`, `/usuarios`, `/reportes` | Administrador |
 
-Las rutas protegidas aplican autenticación y, según el caso, autorización por rol.
 
 ## Estructura del código
 
