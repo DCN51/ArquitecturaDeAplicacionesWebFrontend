@@ -71,7 +71,7 @@
       }
       @if (esPsicologo || esAdmin) {
         <button mat-menu-item routerLink="/diagnosticos/pendientes">Pendientes</button>
-        <button mat-menu-item routerLink="/diagnosticos/validados">Validados por psicólogo</button>
+        <button mat-menu-item routerLink="/diagnosticos/psicologo">{{ esAdmin ? 'Validados por psicólogo' : 'Mis validados' }}</button>
       }
     </mat-menu>
   }
