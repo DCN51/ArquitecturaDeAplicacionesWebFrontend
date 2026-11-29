@@ -54,7 +54,7 @@ export class Sesionclinicalistcomponent implements OnInit {
   }
 
   cargarDiagnosticos(): void {
-    this.dcS.historial(this.loginService.getUserId()).subscribe({
+    this.dcS.listarPorUsuario(this.loginService.getUserId()).subscribe({
       next: (data: DiagnosticoClinicoDTO[]) => {
         this.sesionesConDiagnostico = new Set<number>(data.map(d => d.sesionClinicaId));
         this.cdr.detectChanges();

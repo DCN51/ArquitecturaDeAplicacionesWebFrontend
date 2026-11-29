@@ -19,7 +19,7 @@ import { Sesionclinicafinalizarcomponent } from './components/sesionclinicacompo
 import { Sesionclinicaderivacionescomponent } from './components/sesionclinicacomponent/sesionclinicaderivacionescomponent/sesionclinicaderivacionescomponent';
 import { Diagnosticoclinicocomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicocomponent';
 import { Diagnosticoclinicoinsertcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicoinsertcomponent/diagnosticoclinicoinsertcomponent';
-import { Diagnosticoclinicohistorialcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicohistorialcomponent/diagnosticoclinicohistorialcomponent';
+import { Diagnosticoclinicolistcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicolistcomponent/diagnosticoclinicolistcomponent';
 import { Diagnosticoclinicopendientescomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicopendientescomponent/diagnosticoclinicopendientescomponent';
 import { Diagnosticoclinicovalidadoscomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicovalidadoscomponent/diagnosticoclinicovalidadoscomponent';
 import { Rolecomponent } from './components/rolecomponent/rolecomponent';
@@ -100,10 +100,10 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['PACIENTE', 'PSICOLOGO', 'ADMINISTRADOR'] },
     children: [
-      { path: '', redirectTo: 'historial', pathMatch: 'full' },
+      { path: '', redirectTo: 'listar', pathMatch: 'full' },
       { path: 'insertar', component: Diagnosticoclinicoinsertcomponent },
       { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent },
-      { path: 'historial', component: Diagnosticoclinicohistorialcomponent },
+      { path: 'listar', component: Diagnosticoclinicolistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'] } },
       { path: 'pendientes', component: Diagnosticoclinicopendientescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
       { path: 'validados', component: Diagnosticoclinicovalidadoscomponent },
     ],
