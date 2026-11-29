@@ -1,64 +1,55 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { Loginservice } from '../../../services/loginservice';
 import { Sesionclinicaservice } from '../../../services/sesionclinicaservice';
 import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
 
 @Component({
   selector: 'app-sesionclinicainsertcomponent',
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule
-  ],
+  imports: [DatePipe, RouterLink, MatButtonModule],
   templateUrl: './sesionclinicainsertcomponent.html',
   styleUrl: './sesionclinicainsertcomponent.css',
 })
 export class Sesionclinicainsertcomponent {
-  sesionForm: FormGroup;
   mensaje: string = '';
+  enviando: boolean = false;
   sesionCreada: SesionClinicaDTO | null = null;
 
   constructor(
+    private loginService: Loginservice,
     private scS: Sesionclinicaservice,
-    private fb: FormBuilder,
     private cdr: ChangeDetectorRef
-  ) {
-    this.sesionForm = this.fb.group({
-      usuarioId: [null, [Validators.required, Validators.min(1)]]
-    });
+  ) { }
+
+  get usuario(): string {
+    return this.loginService.getUsername();
   }
 
   iniciarSesion(): void {
     this.sesionCreada = null;
-    if (this.sesionForm.invalid) {
-      this.sesionForm.markAllAsTouched();
-      this.mensaje = 'Ingrese un id de usuario válido';
-      return;
-    }
+    this.mensaje = '';
+    this.enviando = true;
 
     const sesion: SesionClinicaDTO = new SesionClinicaDTO();
-    sesion.usuarioId = this.sesionForm.value.usuarioId;
+    sesion.usuarioId = this.loginService.getUserId();
 
-    this.scS.iniciar(sesion).subscribe({
+    this.scS.insert(sesion).subscribe({
       next: (data: SesionClinicaDTO) => {
         this.sesionCreada = data;
-        this.mensaje = `Sesión ${data.sesionClinicaId} iniciada correctamente`;
+        this.enviando = false;
+        this.mensaje = 'Sesión iniciada correctamente';
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.log(err);
+        this.enviando = false;
         if (err.status === 409) {
-          this.mensaje = 'El usuario ya tiene una sesión en curso';
+          this.mensaje = 'Ya tienes una sesión en curso';
         } else if (err.status === 404) {
-          this.mensaje = 'No existe el usuario ingresado';
+          this.mensaje = 'No existe un usuario con ese id';
         } else {
-          this.mensaje = err.error?.message || 'Error al iniciar la sesión';
+          this.mensaje = 'Error al iniciar la sesión';
         }
         this.cdr.detectChanges();
       }

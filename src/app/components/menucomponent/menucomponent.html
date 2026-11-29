@@ -49,7 +49,7 @@
     <button matButton [matMenuTriggerFor]="menu3">Sesiones</button>
     <mat-menu #menu3="matMenu">
       @if (esPaciente) {
-        <button mat-menu-item routerLink="/sesiones/iniciar">Iniciar sesión clínica</button>
+        <button mat-menu-item routerLink="/sesiones/insertar">Iniciar sesión clínica</button>
         <button mat-menu-item routerLink="/sesiones/listar">Mis sesiones</button>
       }
       @if (esPsicologo) {

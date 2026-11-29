@@ -85,7 +85,7 @@ export const routes: Routes = [
     data: { roles: ['PACIENTE', 'PSICOLOGO'] },
     children: [
       { path: '', redirectTo: 'listar', pathMatch: 'full' },
-      { path: 'iniciar', component: Sesionclinicainsertcomponent },
+      { path: 'insertar', component: Sesionclinicainsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'listar', component: Sesionclinicalistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent },
       { path: 'derivaciones', component: Sesionclinicaderivacionescomponent },

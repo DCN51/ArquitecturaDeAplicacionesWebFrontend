@@ -12,7 +12,7 @@ export class Sesionclinicaservice {
 
   constructor(private http: HttpClient) { }
 
-  iniciar(s: SesionClinicaDTO): Observable<SesionClinicaDTO> {
+  insert(s: SesionClinicaDTO): Observable<SesionClinicaDTO> {
     return this.http.post<SesionClinicaDTO>(this.apiURL, s);
   }
 
