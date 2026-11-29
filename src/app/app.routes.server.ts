@@ -26,6 +26,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    path: 'psicologos/capacidad/:id',
+    renderMode: RenderMode.Client
+  },
+  {
     path: 'roles/editar/:id',
     renderMode: RenderMode.Client
   },
