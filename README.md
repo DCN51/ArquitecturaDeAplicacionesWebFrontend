@@ -1,4 +1,5 @@
 # MindHealth Frontend
+<img width="1010" height="125" alt="image" src="https://github.com/user-attachments/assets/5d890a9e-b4da-49a7-8182-1ac3e5d49526" />
 
 Aplicación web de MindHealth, una plataforma de bienestar emocional que conecta a pacientes y psicólogos mediante herramientas de seguimiento, actividades, sesiones clínicas y recursos de apoyo. Incluye interfaces de administración para gestionar usuarios, roles, planes y reportes.
 
