@@ -1,7 +1,165 @@
-/* El estilo viene de src/styles.css. Formulario angosto, como Registro. */
-.container { max-width: 620px; }
+:host {
+  display: block;
+}
 
-/* Guardar a la izquierda y Volver a la derecha */
-.container .botones {
-  justify-content: space-between;
+:host .container {
+  width: calc(100% - 48px);
+  max-width: 900px;
+  margin: 40px auto 64px;
+  padding: 0 40px 32px;
+  overflow: visible;
+  border: 1px solid #e5ddec;
+  border-radius: 28px;
+  background: linear-gradient(115deg, #eee1fb, #f8f3fc 65%, #fdf8ed) top / 100% 148px no-repeat,
+    #ffffff;
+  box-shadow: 0 16px 48px #39204f0a;
+}
+
+:host .container h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 148px;
+  margin: 0 0 30px;
+  padding: 24px 0 24px 112px;
+  color: #39204f;
+  font-size: clamp(26px, 3.5vw, 34px);
+  line-height: 1.25;
+}
+
+/* Silueta decorativa de usuario, dibujada solo con CSS. */
+:host .container h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+  transform: translateY(-50%);
+  border: 5px solid #ffffff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #79539b 0 13px, transparent 14px),
+    radial-gradient(ellipse at 50% 100%, #79539b 0 27px, transparent 28px), #e5d5f4;
+  box-shadow: 0 4px 16px #39204f12;
+}
+
+:host .container form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 12px;
+}
+
+:host .container .campo {
+  min-width: 0;
+  margin: 0;
+  --mdc-filled-text-field-container-color: #faf8fc;
+  --mdc-filled-text-field-container-shape: 12px;
+  --mdc-filled-text-field-active-indicator-color: #c5b8d0;
+  --mdc-filled-text-field-hover-active-indicator-color: #79539b;
+}
+
+:host .container .fila {
+  grid-column: 1 / -1;
+  gap: 24px;
+  margin-bottom: 4px;
+}
+
+:host .container .fila .campo {
+  --mdc-filled-text-field-container-color: #f0eaf6;
+}
+
+:host input[readonly] {
+  color: #62477a;
+  font-weight: 500;
+  cursor: default;
+}
+
+:host .container .campo:has(input[type='password']) {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+:host .container .botones {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid #eee7f2;
+}
+
+:host .container .botones button[matButton] {
+  min-width: 132px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+
+:host .container .botones button[type='submit']:not(:disabled) {
+  background: #3b197f;
+  color: #ffffff;
+  box-shadow: 0 4px 12px #3b197f20;
+}
+
+:host .container .botones button[type='submit']:not(:disabled):hover {
+  background: #512995;
+}
+
+:host .container .botones button[type='button'] {
+  border: 1px solid #d9cce4;
+  background: #ffffff;
+  color: #53356d;
+}
+
+:host .container .botones button[type='button']:hover {
+  background: #f4eef9;
+}
+
+:host .container .mensaje {
+  margin: 24px 0 0;
+  border: 1px solid #ddcbea;
+  border-radius: 12px;
+}
+
+@media (max-width: 650px) {
+  :host .container {
+    width: calc(100% - 28px);
+    margin: 24px auto 32px;
+    padding: 0 20px 24px;
+    border-radius: 20px;
+    background-size: 100% 128px;
+  }
+
+  :host .container h2 {
+    min-height: 128px;
+    margin-bottom: 24px;
+    padding-left: 88px;
+    font-size: 26px;
+  }
+
+  :host .container h2::before {
+    width: 68px;
+    height: 68px;
+    background-size: 100% 100%, 100% 115%, auto;
+  }
+
+  :host .container form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  :host .container .fila {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  :host .container .botones {
+    padding-top: 20px;
+  }
+
+  :host .container .botones button[matButton] {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
 }

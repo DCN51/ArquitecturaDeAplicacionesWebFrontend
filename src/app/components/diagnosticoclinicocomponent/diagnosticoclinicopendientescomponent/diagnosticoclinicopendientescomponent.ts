@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Loginservice } from '../../../services/loginservice';
-import { DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,7 +9,7 @@ import { DiagnosticoClinicoDTO } from '../../../models/DiagnosticoClinicoDTO';
 
 @Component({
   selector: 'app-diagnosticoclinicopendientescomponent',
-  imports: [MatTableModule, DatePipe, MatButtonModule, MatIconModule],
+  imports: [MatTableModule, CommonModule, MatButtonModule, MatIconModule],
   templateUrl: './diagnosticoclinicopendientescomponent.html',
   styleUrl: './diagnosticoclinicopendientescomponent.css',
 })
@@ -17,12 +17,11 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
   dataSource: DiagnosticoClinicoDTO[] = [];
   mensaje: string = '';
   mensajeAccion: string = '';
+  diagnosticoValidar: DiagnosticoClinicoDTO | null = null;
   cargando: boolean = true;
 
-  // Columnas que ven todos
-  private baseColumns: string[] = ['id', 'usuario', 'sesion', 'fecha', 'resultado', 'riesgo'];
+  private baseColumns: string[] = ['paciente', 'fecha', 'resultado', 'riesgo'];
 
-  // Solo el psicólogo ve validar
   get displayedColumns(): string[] {
     return this.esPsicologo
       ? [...this.baseColumns, 'validar']
@@ -50,16 +49,18 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
       error: (err) => {
         console.log(err);
         this.cargando = false;
-        this.mensaje = 'Ocurrió un error al obtener los diagnósticos pendientes';
+        this.mensaje = err.error?.message || 'Ocurrió un error al obtener los diagnósticos pendientes';
         this.cdr.detectChanges();
       }
     });
   }
 
   validarDiagnostico(d: DiagnosticoClinicoDTO): void {
-    if (!confirm(`¿Seguro que deseas validar el diagnóstico ${d.diagnosticoClinicoId}?`)) {
+    if (this.diagnosticoValidar !== d) {
+      this.diagnosticoValidar = d;
       return;
     }
+    this.diagnosticoValidar = null;
 
     this.dcS.validar(d.diagnosticoClinicoId).subscribe({
       next: () => {
@@ -69,13 +70,13 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
       error: (err) => {
         console.log(err);
         if (err.status === 409) {
-          this.mensajeAccion = 'El diagnóstico ya fue validado';
-        } else if (err.status === 400) {
-          this.mensajeAccion = err.error?.message || 'Solo un psicólogo puede validar un diagnóstico';
+          this.mensajeAccion = err.error?.message || 'El diagnóstico ya fue validado';
+        } else if (err.status === 400 || err.status === 403) {
+          this.mensajeAccion = err.error?.message || 'No puedes validar este diagnóstico';
         } else if (err.status === 404) {
-          this.mensajeAccion = 'Diagnóstico no encontrado';
+          this.mensajeAccion = err.error?.message || 'Diagnóstico no encontrado';
         } else {
-          this.mensajeAccion = 'No se pudo validar: se requiere iniciar sesión como psicólogo';
+          this.mensajeAccion = err.error?.message || 'Error al validar el diagnóstico';
         }
         this.cdr.detectChanges();
       }

@@ -5,6 +5,7 @@
     <p>Cargando...</p>
   } @else if (mensaje) {
     <p>{{ mensaje }}</p>
+    <button matButton type="button" (click)="cargarReporte()">Volver a cargar</button>
   } @else {
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z2">
 

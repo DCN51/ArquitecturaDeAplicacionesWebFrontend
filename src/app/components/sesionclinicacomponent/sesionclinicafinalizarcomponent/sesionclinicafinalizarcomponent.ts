@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -15,7 +15,7 @@ import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    DatePipe,
+    CommonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -28,7 +28,7 @@ import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
 export class Sesionclinicafinalizarcomponent implements OnInit {
   idSesion: number = 0;
   sesion: SesionClinicaDTO | null = null;
-  sesionForm: FormGroup;
+  sesionForm: any;
   mensaje: string = '';
   editable: boolean = false;
   niveles: string[] = ['bajo', 'medio', 'alto', 'critico'];
@@ -82,7 +82,7 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
         console.log(err);
         this.editable = false;
         this.sesionForm.disable();
-        this.mensaje = 'Sesión no encontrada';
+        this.mensaje = err.error?.message || 'Sesión no encontrada';
         this.cdr.detectChanges();
       }
     });
@@ -97,7 +97,6 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
 
     const datos: SesionClinicaDTO = new SesionClinicaDTO();
     datos.sesionClinicaId = this.idSesion;
-    datos.usuarioId = this.sesion?.usuarioId ?? 0;
     datos.emocionDetectada = this.sesionForm.value.emocion?.trim() || null;
     datos.nivelUrgencia = this.sesionForm.value.urgencia;
     datos.resumenIa = this.sesionForm.value.resumen?.trim() || null;
@@ -109,16 +108,16 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
         this.editable = false;
         this.sesionForm.disable();
         this.cdr.detectChanges();
-        setTimeout(() => this.router.navigate(['/sesiones/historial']), 1200);
+        this.router.navigate(['/sesiones/historial']);
       },
       error: (err) => {
         console.log(err);
         if (err.status === 400) {
           this.mensaje = err.error?.message || 'La sesión ya fue finalizada o los datos son inválidos';
         } else if (err.status === 404) {
-          this.mensaje = 'Sesión no encontrada';
+          this.mensaje = err.error?.message || 'Sesión no encontrada';
         } else {
-          this.mensaje = 'Error al finalizar la sesión';
+          this.mensaje = err.error?.message || 'Error al finalizar la sesión';
         }
         this.cdr.detectChanges();
       }
