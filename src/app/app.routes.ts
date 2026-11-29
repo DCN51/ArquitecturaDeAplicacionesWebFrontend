@@ -87,7 +87,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'listar', pathMatch: 'full' },
       { path: 'insertar', component: Sesionclinicainsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'listar', component: Sesionclinicalistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
-      { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent },
+      { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'derivaciones', component: Sesionclinicaderivacionescomponent },
       { path: 'chat/:id', component: Sesionclinicachatcomponent },
     ],

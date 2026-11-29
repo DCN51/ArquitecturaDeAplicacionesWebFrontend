@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { Sesionclinicaservice } from '../../../services/sesionclinicaservice';
 import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
@@ -19,7 +18,6 @@ import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatCheckboxModule,
     MatButtonModule
   ],
   templateUrl: './sesionclinicafinalizarcomponent.html',
@@ -31,7 +29,12 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
   sesionForm: FormGroup;
   mensaje: string = '';
   editable: boolean = false;
-  niveles: string[] = ['bajo', 'medio', 'alto', 'critico'];
+  niveles: { valor: string; etiqueta: string }[] = [
+    { valor: 'bajo', etiqueta: 'Bajo' },
+    { valor: 'medio', etiqueta: 'Medio' },
+    { valor: 'alto', etiqueta: 'Alto' },
+    { valor: 'critico', etiqueta: 'Crítico' }
+  ];
 
   constructor(
     private scS: Sesionclinicaservice,
@@ -41,10 +44,9 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {
     this.sesionForm = this.fb.group({
-      emocion: ['', Validators.maxLength(50)],
-      urgencia: ['bajo', Validators.required],
-      resumen: [''],
-      derivacion: [false]
+      emocion: ['', [Validators.required, Validators.maxLength(50)]],
+      urgencia: ['', Validators.required],
+      resumen: ['', Validators.required]
     });
   }
 
@@ -66,30 +68,26 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
         this.editable = data.estado === 'en_curso';
         if (!this.editable) {
           this.mensaje = 'La sesión ya fue finalizada';
-        }
-        this.sesionForm.patchValue({
-          emocion: data.emocionDetectada ?? '',
-          urgencia: data.nivelUrgencia,
-          resumen: data.resumenIa ?? '',
-          derivacion: data.requiereDerivacion
-        });
-        if (!this.editable) {
+          this.sesionForm.patchValue({
+            emocion: data.emocionDetectada ?? '',
+            urgencia: data.nivelUrgencia,
+            resumen: data.resumenIa ?? ''
+          });
           this.sesionForm.disable();
         }
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.log(err);
         this.editable = false;
         this.sesionForm.disable();
-        this.mensaje = 'Sesión no encontrada';
+        this.mensaje = err.status === 404 ? 'Sesión no encontrada' : err.error?.message || 'Error al cargar la sesión';
         this.cdr.detectChanges();
       }
     });
   }
 
   finalizarSesion(): void {
-    if (this.sesionForm.invalid) {
+    if (this.sesionForm.invalid || !this.sesionForm.value.emocion.trim() || !this.sesionForm.value.resumen.trim()) {
       this.sesionForm.markAllAsTouched();
       this.mensaje = 'Complete todos los campos correctamente';
       return;
@@ -98,28 +96,22 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
     const datos: SesionClinicaDTO = new SesionClinicaDTO();
     datos.sesionClinicaId = this.idSesion;
     datos.usuarioId = this.sesion?.usuarioId ?? 0;
-    datos.emocionDetectada = this.sesionForm.value.emocion?.trim() || null;
+    datos.emocionDetectada = this.sesionForm.value.emocion.trim();
     datos.nivelUrgencia = this.sesionForm.value.urgencia;
-    datos.resumenIa = this.sesionForm.value.resumen?.trim() || null;
-    datos.requiereDerivacion = this.sesionForm.value.derivacion;
+    datos.resumenIa = this.sesionForm.value.resumen.trim();
+    datos.requiereDerivacion = false;
 
     this.scS.finalizar(this.idSesion, datos).subscribe({
-      next: () => {
+      next: (data: SesionClinicaDTO) => {
+        this.sesion = data;
         this.mensaje = 'Sesión finalizada correctamente';
         this.editable = false;
         this.sesionForm.disable();
         this.cdr.detectChanges();
-        setTimeout(() => this.router.navigate(['/sesiones/listar']), 1200);
+        setTimeout(() => this.router.navigate(['/sesiones/listar']), 2000);
       },
       error: (err) => {
-        console.log(err);
-        if (err.status === 400) {
-          this.mensaje = err.error?.message || 'La sesión ya fue finalizada o los datos son inválidos';
-        } else if (err.status === 404) {
-          this.mensaje = 'Sesión no encontrada';
-        } else {
-          this.mensaje = 'Error al finalizar la sesión';
-        }
+        this.mensaje = err.status === 404 ? 'Sesión no encontrada' : err.error?.message || 'Error al finalizar la sesión';
         this.cdr.detectChanges();
       }
     });
