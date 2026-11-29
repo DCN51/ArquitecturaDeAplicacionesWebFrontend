@@ -31,19 +31,7 @@ export class Diagnosticoclinicohistorialcomponent {
   mensaje: string = '';
   mensajeAccion: string = '';
 
-  // Columnas que ven todos
-  private baseColumns: string[] = ['id', 'sesion', 'fecha', 'resultado', 'riesgo', 'recomendacion', 'validacion'];
-
-  // Solo el administrador ve eliminar
-  get displayedColumns(): string[] {
-    return this.esAdmin
-      ? [...this.baseColumns, 'eliminar']
-      : this.baseColumns;
-  }
-
-  get esAdmin(): boolean {
-    return this.loginService.hasAnyRole(['ADMINISTRADOR']);
-  }
+  displayedColumns: string[] = ['id', 'sesion', 'fecha', 'resultado', 'riesgo', 'recomendacion', 'validacion'];
 
   constructor(private loginService: Loginservice, private dcS: Diagnosticoclinicoservice, private cdr: ChangeDetectorRef) { }
 
@@ -74,30 +62,6 @@ export class Diagnosticoclinicohistorialcomponent {
           this.mensaje = 'Ocurrió un error al consultar el historial';
         }
         this.cdr.detectChanges();
-      }
-    });
-  }
-
-  eliminarDiagnostico(d: DiagnosticoClinicoDTO): void {
-    if (!confirm(`¿Seguro que deseas eliminar el diagnóstico ${d.diagnosticoClinicoId}?`)) {
-      return;
-    }
-
-    this.dcS.eliminar(d.diagnosticoClinicoId).subscribe({
-      next: () => {
-        this.mensajeAccion = 'Diagnóstico eliminado correctamente';
-        this.cargarHistorial();
-      },
-      error: (err) => {
-        console.log(err);
-        if (err.status === 400) {
-          this.mensajeAccion = err.error?.message || 'No se puede eliminar un diagnóstico validado';
-        } else if (err.status === 404) {
-          this.mensajeAccion = 'Diagnóstico no encontrado';
-        } else {
-          this.mensajeAccion = 'Error al eliminar el diagnóstico';
-        }
-        this.cargarHistorial();
       }
     });
   }

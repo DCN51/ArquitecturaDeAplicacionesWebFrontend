@@ -22,7 +22,17 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
   private baseColumns: string[] = ['paciente', 'fecha', 'resultado', 'riesgo'];
 
   get displayedColumns(): string[] {
-    return this.esPsicologo ? [...this.baseColumns, 'validar'] : this.baseColumns;
+    if (this.esPsicologo) {
+      return [...this.baseColumns, 'validar'];
+    }
+    if (this.esAdmin) {
+      return [...this.baseColumns, 'eliminar'];
+    }
+    return this.baseColumns;
+  }
+
+  get esAdmin(): boolean {
+    return this.loginService.hasAnyRole(['ADMINISTRADOR']);
   }
 
   get esPsicologo(): boolean {
@@ -73,6 +83,29 @@ export class Diagnosticoclinicopendientescomponent implements OnInit {
           this.mensajeAccion = 'Diagnóstico no encontrado';
         } else {
           this.mensajeAccion = err.error?.message || 'Error al validar el diagnóstico';
+        }
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  eliminarDiagnostico(d: DiagnosticoClinicoDTO): void {
+    if (!confirm('¿Seguro que deseas eliminar este diagnóstico?')) {
+      return;
+    }
+
+    this.dcS.delete(d.diagnosticoClinicoId).subscribe({
+      next: () => {
+        this.mensajeAccion = 'Diagnóstico eliminado correctamente';
+        this.listarPendientes();
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          this.mensajeAccion = 'No se puede eliminar un diagnóstico validado';
+        } else if (err.status === 404) {
+          this.mensajeAccion = 'Diagnóstico no encontrado';
+        } else {
+          this.mensajeAccion = 'Error al eliminar el diagnóstico';
         }
         this.cdr.detectChanges();
       }
