@@ -24,7 +24,7 @@ export class Sesionclinicaservice {
     return this.http.get<SesionClinicaDTO>(`${this.apiURL}/${id}`);
   }
 
-  historial(usuarioId: number): Observable<SesionClinicaDTO[]> {
+  listarPorUsuario(usuarioId: number): Observable<SesionClinicaDTO[]> {
     return this.http.get<SesionClinicaDTO[]>(`${this.apiURL}/usuario/${usuarioId}`);
   }
 

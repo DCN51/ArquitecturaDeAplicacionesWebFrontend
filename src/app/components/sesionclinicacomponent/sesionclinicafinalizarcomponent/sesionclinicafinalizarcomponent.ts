@@ -109,7 +109,7 @@ export class Sesionclinicafinalizarcomponent implements OnInit {
         this.editable = false;
         this.sesionForm.disable();
         this.cdr.detectChanges();
-        setTimeout(() => this.router.navigate(['/sesiones/historial']), 1200);
+        setTimeout(() => this.router.navigate(['/sesiones/listar']), 1200);
       },
       error: (err) => {
         console.log(err);

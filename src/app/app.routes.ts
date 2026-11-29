@@ -13,7 +13,7 @@ import { Suscripcionhistorialcomponent } from './components/suscripcioncomponent
 import { Suscripcioncambiarcomponent } from './components/suscripcioncomponent/suscripcioncambiarcomponent/suscripcioncambiarcomponent';
 import { Sesionclinicacomponent } from './components/sesionclinicacomponent/sesionclinicacomponent';
 import { Sesionclinicainsertcomponent } from './components/sesionclinicacomponent/sesionclinicainsertcomponent/sesionclinicainsertcomponent';
-import { Sesionclinicahistorialcomponent } from './components/sesionclinicacomponent/sesionclinicahistorialcomponent/sesionclinicahistorialcomponent';
+import { Sesionclinicalistcomponent } from './components/sesionclinicacomponent/sesionclinicalistcomponent/sesionclinicalistcomponent';
 import { Sesionclinicafinalizarcomponent } from './components/sesionclinicacomponent/sesionclinicafinalizarcomponent/sesionclinicafinalizarcomponent';
 import { Sesionclinicaderivacionescomponent } from './components/sesionclinicacomponent/sesionclinicaderivacionescomponent/sesionclinicaderivacionescomponent';
 import { Diagnosticoclinicocomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicocomponent';
@@ -84,9 +84,9 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['PACIENTE', 'PSICOLOGO'] },
     children: [
-      { path: '', redirectTo: 'historial', pathMatch: 'full' },
+      { path: '', redirectTo: 'listar', pathMatch: 'full' },
       { path: 'iniciar', component: Sesionclinicainsertcomponent },
-      { path: 'historial', component: Sesionclinicahistorialcomponent },
+      { path: 'listar', component: Sesionclinicalistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent },
       { path: 'derivaciones', component: Sesionclinicaderivacionescomponent },
       { path: 'chat/:id', component: Sesionclinicachatcomponent },
