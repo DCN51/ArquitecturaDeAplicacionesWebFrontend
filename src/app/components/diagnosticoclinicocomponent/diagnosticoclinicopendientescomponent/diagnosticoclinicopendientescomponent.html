@@ -1,7 +1,14 @@
 <div class="container">
   <h2>Diagnósticos pendientes de validar</h2>
 
-  <p class="aviso">Validar un diagnóstico requiere iniciar sesión como psicólogo. Sin login, el backend rechaza la validación.</p>
+  @if (diagnosticoValidar) {
+    <p class="mensaje">?Validar diagn?stico: {{ diagnosticoValidar.resultadoPrincipal }}?</p>
+    <div class="botones">
+      <button matButton="filled" type="button" (click)="validarDiagnostico(diagnosticoValidar)">Confirmar</button>
+      <button matButton type="button" (click)="diagnosticoValidar = null">Cancelar</button>
+    </div>
+  }
+
 
   @if (mensajeAccion) {
     <p class="mensaje">{{ mensajeAccion }}</p>
@@ -14,19 +21,9 @@
   } @else {
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z2">
 
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>Diagnóstico</th>
-        <td mat-cell *matCellDef="let element">{{ element.diagnosticoClinicoId }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="usuario">
-        <th mat-header-cell *matHeaderCellDef>Usuario</th>
-        <td mat-cell *matCellDef="let element">{{ element.usuarioId }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="sesion">
-        <th mat-header-cell *matHeaderCellDef>Sesión</th>
-        <td mat-cell *matCellDef="let element">{{ element.sesionClinicaId }}</td>
+      <ng-container matColumnDef="paciente">
+        <th mat-header-cell *matHeaderCellDef>Paciente</th>
+        <td mat-cell *matCellDef="let element">{{ element.nombrePaciente }}</td>
       </ng-container>
 
       <ng-container matColumnDef="fecha">

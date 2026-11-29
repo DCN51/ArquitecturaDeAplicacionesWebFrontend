@@ -1,11 +1,12 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
 import { Casoemergenciaservice } from '../../../services/casoemergenciaservice';
 import { CasosPorPsicologoDTO } from '../../../models/CasosPorPsicologoDTO';
 
 @Component({
   selector: 'app-casosporpsicologocomponent',
-  imports: [MatTableModule],
+  imports: [MatTableModule, MatButtonModule],
   templateUrl: './casosporpsicologocomponent.html',
   styleUrl: './casosporpsicologocomponent.css',
 })
@@ -18,6 +19,12 @@ export class Casosporpsicologocomponent implements OnInit {
   constructor(private ceS: Casoemergenciaservice, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    this.cargarReporte();
+  }
+
+  cargarReporte(): void {
+    this.cargando = true;
+    this.mensaje = '';
     this.ceS.contarPorPsicologo().subscribe({
       next: (data: CasosPorPsicologoDTO[]) => {
         this.dataSource = data;

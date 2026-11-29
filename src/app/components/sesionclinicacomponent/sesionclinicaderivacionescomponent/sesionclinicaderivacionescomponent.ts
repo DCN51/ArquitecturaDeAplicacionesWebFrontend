@@ -1,18 +1,18 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { Sesionclinicaservice } from '../../../services/sesionclinicaservice';
 import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
 
 @Component({
   selector: 'app-sesionclinicaderivacionescomponent',
-  imports: [MatTableModule, DatePipe],
+  imports: [MatTableModule, CommonModule],
   templateUrl: './sesionclinicaderivacionescomponent.html',
   styleUrl: './sesionclinicaderivacionescomponent.css',
 })
 export class Sesionclinicaderivacionescomponent implements OnInit {
   dataSource: SesionClinicaDTO[] = [];
-  displayedColumns: string[] = ['id', 'usuario', 'inicio', 'urgencia', 'emocion', 'resumen'];
+  displayedColumns: string[] = ['paciente', 'inicio', 'urgencia', 'emocion', 'resumen'];
   mensaje: string = '';
   cargando: boolean = true;
 
@@ -33,7 +33,7 @@ export class Sesionclinicaderivacionescomponent implements OnInit {
       error: (err) => {
         console.log(err);
         this.cargando = false;
-        this.mensaje = 'Ocurrió un error al obtener las derivaciones';
+        this.mensaje = err.error?.message || 'Ocurrió un error al obtener las derivaciones';
         this.cdr.detectChanges();
       }
     });
