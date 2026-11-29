@@ -90,7 +90,7 @@ export const routes: Routes = [
       { path: 'listar', component: Sesionclinicalistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'consultar', component: Sesionclinicaconsultarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
       { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
-      { path: 'derivaciones', component: Sesionclinicaderivacionescomponent },
+      { path: 'derivaciones', component: Sesionclinicaderivacionescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO'] } },
       { path: 'chat/:id', component: Sesionclinicachatcomponent },
     ],
   },

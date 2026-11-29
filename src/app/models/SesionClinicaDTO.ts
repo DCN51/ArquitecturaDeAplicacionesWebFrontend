@@ -8,4 +8,5 @@ export class SesionClinicaDTO {
   resumenIa: string | null = null;
   requiereDerivacion: boolean = false;
   estado: string = '';
+  nombrePaciente: string = '';
 }

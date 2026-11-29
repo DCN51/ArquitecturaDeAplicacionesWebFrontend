@@ -28,7 +28,7 @@ export class Sesionclinicaservice {
     return this.http.get<SesionClinicaDTO[]>(`${this.apiURL}/usuario/${usuarioId}`);
   }
 
-  derivaciones(): Observable<SesionClinicaDTO[]> {
+  listarDerivaciones(): Observable<SesionClinicaDTO[]> {
     return this.http.get<SesionClinicaDTO[]>(`${this.apiURL}/derivaciones`);
   }
 
