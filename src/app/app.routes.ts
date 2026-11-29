@@ -104,7 +104,7 @@ export const routes: Routes = [
       { path: 'insertar', component: Diagnosticoclinicoinsertcomponent },
       { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent },
       { path: 'historial', component: Diagnosticoclinicohistorialcomponent },
-      { path: 'pendientes', component: Diagnosticoclinicopendientescomponent },
+      { path: 'pendientes', component: Diagnosticoclinicopendientescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
       { path: 'validados', component: Diagnosticoclinicovalidadoscomponent },
     ],
   },
