@@ -12,6 +12,8 @@
       <button mat-menu-item routerLink="/usuarios/listar">Usuarios registrados</button>
       <button mat-menu-item routerLink="/roles/listar">Roles</button>
       <button mat-menu-item routerLink="/roles/insertar">Registrar rol</button>
+      <button mat-menu-item routerLink="/psicologos/listar">Psicólogos</button>
+      <button mat-menu-item routerLink="/psicologos/asignar">Asignar pacientes</button>
     </mat-menu>
   }
 
@@ -42,6 +44,7 @@
     <mat-menu #menuReportes="matMenu">
       <button mat-menu-item routerLink="/reportes/suscriptores-por-plan">Suscriptores por plan</button>
       <button mat-menu-item routerLink="/reportes/por-vencer">Suscripciones por vencer</button>
+      <button mat-menu-item routerLink="/reportes/pacientes-por-psicologo">Pacientes por psicólogo</button>
     </mat-menu>
   }
 
@@ -103,7 +106,6 @@
   }
 
   @if (username) {
-    <!-- Cuenta: Mi perfil y Cerrar sesión en un solo botón, para que el menú entre en una línea -->
     <button matButton class="cuenta" [matMenuTriggerFor]="menuCuenta">
       <mat-icon>account_circle</mat-icon>
       {{ username }}

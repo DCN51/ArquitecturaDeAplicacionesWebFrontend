@@ -41,6 +41,11 @@ import { Casosporpsicologocomponent } from './components/casoemergenciacomponent
 import { Suscripcionporvencercomponent } from './components/suscripcioncomponent/suscripcionporvencercomponent/suscripcionporvencercomponent';
 import { Reportcomponent } from './components/reportcomponent/reportcomponent';
 import { Reportsuscripcioncomponent } from './components/reportcomponent/reportsuscripcioncomponent/reportsuscripcioncomponent';
+import { Reportpacientesporpsicologocomponent } from './components/reportcomponent/reportpacientesporpsicologocomponent/reportpacientesporpsicologocomponent';
+import { Psicologocomponent } from './components/psicologocomponent/psicologocomponent';
+import { Psicologolistcomponent } from './components/psicologocomponent/psicologolistcomponent/psicologolistcomponent';
+import { Psicologocapacidadcomponent } from './components/psicologocomponent/psicologocapacidadcomponent/psicologocapacidadcomponent';
+import { Psicologoasignarcomponent } from './components/psicologocomponent/psicologoasignarcomponent/psicologoasignarcomponent';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { Sesionclinicachatcomponent } from './components/sesionclinicacomponent/sesionclinicachatcomponent/sesionclinicachatcomponent';
@@ -130,6 +135,18 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'psicologos',
+    component: Psicologocomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMINISTRADOR'] },
+    children: [
+      { path: '', redirectTo: 'listar', pathMatch: 'full' },
+      { path: 'listar', component: Psicologolistcomponent },
+      { path: 'capacidad/:id', component: Psicologocapacidadcomponent },
+      { path: 'asignar', component: Psicologoasignarcomponent },
+    ],
+  },
+  {
     path: 'actividades',
     component: Actividadcomponent,
     canActivate: [authGuard, roleGuard],
@@ -165,10 +182,10 @@ export const routes: Routes = [
       { path: '', redirectTo: 'suscriptores-por-plan', pathMatch: 'full' },
       { path: 'suscriptores-por-plan', component: Reportsuscripcioncomponent },
       { path: 'por-vencer', component: Suscripcionporvencercomponent },
+      { path: 'pacientes-por-psicologo', component: Reportpacientesporpsicologocomponent },
     ],
   },
   {
-    // HUF21 - Mi perfil: cada usuario (paciente, psicólogo o admin) edita sus propios datos
     path: 'perfil',
     component: Userscomponent,
     canActivate: [authGuard],
