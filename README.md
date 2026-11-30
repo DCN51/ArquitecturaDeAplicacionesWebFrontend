@@ -1,33 +1,72 @@
-# ArquitecturaDeAplicacionesWebFrontend
-<img width="1125" height="160" alt="ascii-art-text" src="https://github.com/user-attachments/assets/c840e7a5-e853-4c72-815f-5c0ac6177b0f" />
+# MindHealth Frontend
+<img width="1010" height="125" alt="image" src="https://github.com/user-attachments/assets/5d890a9e-b4da-49a7-8182-1ac3e5d49526" />
 
-# Arquitectura-De-Aplicaciones-Web-Grupo-02
+MindHealth, una plataforma de bienestar emocional que conecta a pacientes y psicólogos mediante herramientas de seguimiento, actividades, sesiones clínicas y recursos de apoyo. Incluye interfaces de administración para gestionar usuarios, roles, planes y reportes.
 
-#MindHealth - Plataforma de chat integrada a api de IA digital diseñada para mejorar el bienestar emocional de los usuarios a través de herramientas de seguimiento, conexión con profesionales de salud mental, y recursos personalizados.
+> MindHealth ofrece herramientas de acompañamiento y no sustituye la atención de profesionales de salud.
 
-##Funcionalidades ofrecidas
+## Funcionalidades
 
-Registro y gestión de las sesiones psicológicas con el chatbot.
+- Registro, inicio de sesión y acceso según el rol del usuario.
+- Gestión de usuarios y roles para administradores, y edición del perfil propio.
+- Catálogo de planes y contratación, historial y cambio de suscripciones.
+- Creación e historial de sesiones clínicas, derivaciones y chat de sesión.
+- Registro e historial de diagnósticos, con vistas para diagnósticos pendientes y validados.
+- Gestión y seguimiento de actividades asignadas a pacientes.
+- Registro y seguimiento de casos de emergencia.
+- Reportes de suscriptores por plan y suscripciones próximas a vencer.
+- Chat de acompañamiento con Gemini, con reintento y modelo de respaldo ante algunos errores del servicio.
+- Frase del día en español para pacientes (ZenQuotes + MyMemory, vía backend).
 
-Recomendaciones de actividades personalizadas en base a las sesiones.
+## Tecnologías
 
-Sistema de notificaciones de alertas y derivación a especialistas.
+- Angular 21 y TypeScript
+- Angular Material y Angular CDK
+- API REST externa para usuarios, sesiones, actividades, suscripciones y demás datos de la aplicación
+- Gemini para el chat de acompañamiento
 
-Servicio gratuito básico, suscripción y planes de pago.
+## Requisitos
 
-##Público objetivo
-Personas en búsqueda de apoyo emocional.
-Psicólogos y terapeutas interesados.
-Clínicas y centros de salud mental.
+- Node.js y npm compatibles con la versión de Angular del proyecto
+- El backend REST disponible. En desarrollo, la URL configurada por defecto es `http://localhost:8080`.
+- Una clave de Gemini para usar el chat
 
-##Tecnologías usadas
+## Instalación y ejecución
 
-Trello: Historias de usuarios y planificacion de sprint
-Postgre: Base de datos
-Lenguaje: Angular 21
-Git & GitHub: Control de versiones.
-Api: Grog (gratuita)
+Instala las dependencias:
 
-##Créditos
+```bash
+npm install
+```
 
-Proyecto desarrollado por el equipo MINDHEALTH como parte de su trabajo académico y profesional en diseño UX/UI aplicado a la salud mental.
+Inicia el servidor de desarrollo:
+
+```bash
+ng s
+```
+
+
+## Configuración
+
+- **Backend:** cambia `base` en `src/environments/environment.development.ts` para apuntar a otro backend de desarrollo. Antes de compilar para producción, configura también la URL correspondiente en `src/environments/environment.ts`.
+- **Gemini:** `src/environments/gemini.ts` debe exportar `apiKey` y `model`, como muestra el archivo de ejemplo. No subas claves al repositorio. Una clave incluida en una aplicación web puede ser visible para sus usuarios; para producción, es preferible realizar las llamadas desde un backend y restringir la clave.
+
+## Rutas principales
+
+| Ruta | Acceso |
+| --- | --- |
+| `/` | Página de inicio |
+| `/iniciar-sesion`, `/registrarse` | Autenticación |
+| `/app` | Panel de usuario autenticado |
+| `/perfil` | Usuario autenticado |
+| `/planes`, `/diagnosticos`, `/casos-emergencia` | Paciente, psicólogo o administrador |
+| `/suscripciones` | Paciente |
+| `/sesiones`, `/actividades` | Paciente o psicólogo |
+| `/roles`, `/usuarios`, `/reportes` | Administrador |
+
+
+## Estructura del código
+
+- `src/app/components/`: pantallas y componentes de la aplicación.
+## Créditos
+MIND HEALTH 2026
