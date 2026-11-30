@@ -6,8 +6,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Sesionclinicaservice } from '../../../services/sesionclinicaservice';
-import { Geminiservice } from '../../../services/geminiservice';
+import { Chatservice } from '../../../services/chatservice';
 import { MensajeChatDTO } from '../../../models/MensajeChatDTO';
+import { MensajeDTO } from '../../../models/MensajeDTO';
+import { ChatRequestDTO } from '../../../models/ChatRequestDTO';
 
 @Component({
   selector: 'app-sesionclinicachatcomponent',
@@ -27,7 +29,7 @@ export class Sesionclinicachatcomponent implements OnInit {
 
   constructor(
     private scS: Sesionclinicaservice,
-    private gS: Geminiservice,
+    private cS: Chatservice,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
   ) { }
@@ -51,29 +53,34 @@ export class Sesionclinicachatcomponent implements OnInit {
     });
   }
 
-  // Chat con la IA: el front llama directo a la API de Gemini (como el ejemplo de la profesora)
   enviarMensaje(): void {
     const texto = this.texto.trim();
     if (!texto || this.escribiendo || this.bloqueado) {
       return;
     }
 
-    const historial = [...this.mensajes];   // la conversación anterior, sin el mensaje nuevo
     this.mensajes.push({ rol: 'paciente', texto: texto });
     this.texto = '';
     this.mensaje = '';
     this.escribiendo = true;
     this.bajarConversacion();
 
-    this.gS.enviarMensaje(historial, texto).subscribe({
+    const request: ChatRequestDTO = {
+      mensajes: this.mensajes.slice(-20).map((m): MensajeDTO => ({
+        rol: m.rol === 'ia' ? 'assistant' : 'user',
+        texto: m.texto
+      }))
+    };
+
+    this.cS.enviar(request).subscribe({
       next: (data) => {
-        const respuesta = this.leerRespuesta(data);
+        const respuesta = data?.respuesta?.trim();
         this.escribiendo = false;
         if (respuesta) {
           this.mensajes.push({ rol: 'ia', texto: respuesta });
         } else {
           this.devolverMensaje(texto);
-          this.mensaje = 'La IA no pudo responder ese mensaje. Intenta escribirlo de otra forma.';
+          this.mensaje = 'El asistente no pudo responder ese mensaje. Intenta escribirlo de otra forma.';
         }
         this.bajarConversacion();
       },
@@ -81,31 +88,20 @@ export class Sesionclinicachatcomponent implements OnInit {
         console.log(err);
         this.escribiendo = false;
         this.devolverMensaje(texto);
-        if (err.status === 429) {
-          this.mensaje = 'Se alcanzó el límite de mensajes de la IA. Intenta más tarde.';
-        } else if (err.status === 400 || err.status === 403) {
-          this.mensaje = 'La API key o el modelo de Gemini no son válidos.';
-        } else if (err.status === 404) {
-          this.mensaje = 'El modelo de Gemini configurado no existe. Revisa el nombre del modelo.';
-        } else if (this.gS.estaSaturado(err)) {
-          this.mensaje = 'La IA está ocupada en este momento. Intenta de nuevo en unos segundos.';
+        if (err.name === 'TimeoutError') {
+          this.mensaje = 'El asistente está tardando más de lo normal. Intenta de nuevo en unos segundos.';
+        } else if (err.status === 0) {
+          this.mensaje = 'No pudimos conectarnos con el asistente. Revisa tu conexión e intenta de nuevo.';
+        } else if (err.status === 401 || err.status === 403) {
+          this.mensaje = 'Tu sesión expiró o no tienes permiso para usar el chat. Vuelve a iniciar sesión.';
+        } else if (err.status === 429) {
+          this.mensaje = 'Enviaste muchos mensajes seguidos. Espera un momento e intenta de nuevo.';
         } else {
-          // se muestra el código para saber qué pasó (0 = sin conexión)
-          this.mensaje = `El asistente no está disponible en este momento (error ${err.status})`;
+          this.mensaje = 'El asistente no está disponible en este momento. Intenta de nuevo en unos segundos.';
         }
         this.cdr.detectChanges();
       }
     });
-  }
-
-  // Gemini devuelve el texto en candidates[0].content.parts
-  private leerRespuesta(data: any): string {
-    const partes: any[] = data?.candidates?.[0]?.content?.parts ?? [];
-    return partes
-      .filter(p => p.text && !p.thought)
-      .map(p => p.text)
-      .join('')
-      .trim();
   }
 
   // Si falla, se quita el mensaje sin respuesta y se devuelve al campo para reintentar
