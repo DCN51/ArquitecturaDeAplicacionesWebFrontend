@@ -15,6 +15,9 @@ import { Suscripcionservice } from '../../services/suscripcionservice';
 })
 export class Menucomponent implements OnInit {
   tienePlanPagado: boolean = false;   // free -> Contratar plan | pagado -> Cambiar plan
+  // Beneficios del plan del paciente: ocultan Diagnósticos y Actividades si el plan no los incluye
+  incluyeDiagnostico: boolean = false;
+  incluyeActividades: boolean = false;
 
   constructor(private readonly loginService: Loginservice,
     private readonly router: Router,
@@ -35,6 +38,14 @@ export class Menucomponent implements OnInit {
     this.sS.tienePlanPagado(this.loginService.getUserId()).subscribe({
       next: (pagado) => {
         this.tienePlanPagado = pagado;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.log(err)
+    });
+    this.sS.planActual(this.loginService.getUserId()).subscribe({
+      next: (plan) => {
+        this.incluyeDiagnostico = !!plan?.incluyeDiagnostico;
+        this.incluyeActividades = !!plan?.incluyeActividades;
         this.cdr.detectChanges();
       },
       error: (err) => console.log(err)

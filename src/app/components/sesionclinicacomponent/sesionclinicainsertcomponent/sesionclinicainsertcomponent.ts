@@ -46,6 +46,8 @@ export class Sesionclinicainsertcomponent {
         this.enviando = false;
         if (err.status === 409) {
           this.mensaje = 'Ya tienes una sesión en curso';
+        } else if (err.status === 403) {
+          this.mensaje = err.error?.message || 'Alcanzaste el límite de sesiones de tu plan';
         } else if (err.status === 404) {
           this.mensaje = 'No se encontró tu cuenta';
         } else {

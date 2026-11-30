@@ -59,7 +59,8 @@
     </mat-menu>
   }
 
-  @if (esPaciente || esPsicologo || esAdmin) {
+  <!-- El paciente solo ve Diagnósticos si su plan lo incluye -->
+  @if ((esPaciente && incluyeDiagnostico) || esPsicologo || esAdmin) {
     <button matButton [matMenuTriggerFor]="menu4">Diagnósticos</button>
     <mat-menu #menu4="matMenu">
       @if (esPaciente || esPsicologo) {
@@ -74,30 +75,13 @@
     </mat-menu>
   }
 
-  @if (esPaciente || esPsicologo) {
+  <!-- El paciente solo ve Actividades si su plan las incluye -->
+  @if ((esPaciente && incluyeActividades) || esPsicologo) {
     <button matButton [matMenuTriggerFor]="menu5">Actividades</button>
     <mat-menu #menu5="matMenu">
       <button mat-menu-item routerLink="/actividades/listar">Listar</button>
       @if (esPsicologo) {
         <button mat-menu-item routerLink="/actividades/insertar">Registrar</button>
-      }
-    </mat-menu>
-  }
-
-  @if (esPaciente || esPsicologo || esAdmin) {
-    <button matButton [matMenuTriggerFor]="menu6">Casos de Emergencia</button>
-    <mat-menu #menu6="matMenu">
-      @if (esPaciente) {
-        <button mat-menu-item routerLink="/casos-emergencia/insertar">Registrar caso</button>
-      }
-      @if (esPsicologo || esAdmin) {
-        <button mat-menu-item routerLink="/casos-emergencia/listar">Listar casos</button>
-      }
-      @if (esPsicologo) {
-        <button mat-menu-item routerLink="/casos-emergencia/pendientes">Pendientes por urgencia</button>
-      }
-      @if (esAdmin) {
-        <button mat-menu-item routerLink="/casos-emergencia/por-psicologo">Casos por psicólogo</button>
       }
     </mat-menu>
   }
