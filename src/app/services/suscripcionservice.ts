@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of, switchMap } from 'rxjs';
 import { environment } from '../../environments/environment.development';
 import { SuscripcionDTO } from '../models/SuscripcionDTO';
 import { SuscriptoresPorPlanDTO } from '../models/SuscriptoresPorPlanDTO';
+import { CatalogoPlanDTO } from '../models/CatalogoPlanDTO';
+import { Catalogoplanservice } from './catalogoplanservice';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +13,7 @@ import { SuscriptoresPorPlanDTO } from '../models/SuscriptoresPorPlanDTO';
 export class Suscripcionservice {
   private apiURL = `${environment.base}/api/suscripciones`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private cpS: Catalogoplanservice) { }
 
   // HUF05 - Contratar plan
   insert(s: SuscripcionDTO): Observable<SuscripcionDTO> {
@@ -41,6 +43,20 @@ export class Suscripcionservice {
   tienePlanPagado(usuarioId: number): Observable<boolean> {
     return this.historial(usuarioId).pipe(
       map(lista => lista.some(s => s.estadoSuscripcion === 'activa' && s.fechaFin !== null))
+    );
+  }
+
+  // Plan vigente del paciente con sus beneficios (si no tiene una activa, el free).
+  // Lo usan el menú y el planGuard para mostrar solo lo que el plan incluye.
+  planActual(usuarioId: number): Observable<CatalogoPlanDTO | null> {
+    return this.historial(usuarioId).pipe(
+      map(lista => lista.find(s => s.estadoSuscripcion === 'activa')),
+      switchMap(activa => activa
+        ? this.cpS.listId(activa.catalogoPlanId)
+        : this.cpS.getPlanes().pipe(
+            map(planes => planes.find(p => p.nombreCatalogoPlan.toLowerCase() === 'free') ?? null)
+          )
+      )
     );
   }
 

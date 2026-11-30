@@ -128,7 +128,8 @@ export class Actividadinsertcomponent implements OnInit {
       error: (err) => {
         console.log(err);
         if (err.status === 403) {
-          this.mensaje = 'Solo puedes asignar actividades sobre diagnósticos que tú validaste';
+          // 403: el diagnóstico no lo validó él o el plan del paciente no incluye actividades
+          this.mensaje = err.error?.message || 'Solo puedes asignar actividades sobre diagnósticos que tú validaste';
         } else if (err.status === 404) {
           this.mensaje = 'No existe un usuario con ese id';
         } else if (err.status === 400) {
