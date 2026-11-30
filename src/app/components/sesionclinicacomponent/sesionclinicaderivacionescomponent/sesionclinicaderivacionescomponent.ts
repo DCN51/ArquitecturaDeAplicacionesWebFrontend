@@ -12,7 +12,7 @@ import { SesionClinicaDTO } from '../../../models/SesionClinicaDTO';
 })
 export class Sesionclinicaderivacionescomponent implements OnInit {
   dataSource: SesionClinicaDTO[] = [];
-  displayedColumns: string[] = ['id', 'usuario', 'inicio', 'urgencia', 'emocion', 'resumen'];
+  displayedColumns: string[] = ['paciente', 'inicio', 'fin', 'urgencia', 'emocion', 'resumen'];
   mensaje: string = '';
   cargando: boolean = true;
 
@@ -23,15 +23,14 @@ export class Sesionclinicaderivacionescomponent implements OnInit {
   }
 
   listarDerivaciones(): void {
-    this.scS.derivaciones().subscribe({
+    this.scS.listarDerivaciones().subscribe({
       next: (data: SesionClinicaDTO[]) => {
         this.dataSource = data;
         this.cargando = false;
         this.mensaje = data.length > 0 ? '' : 'No hay sesiones que requieran derivación';
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        console.log(err);
+      error: () => {
         this.cargando = false;
         this.mensaje = 'Ocurrió un error al obtener las derivaciones';
         this.cdr.detectChanges();

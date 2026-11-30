@@ -24,11 +24,11 @@ export class Diagnosticoclinicoservice {
     return this.http.get<DiagnosticoClinicoDTO>(`${this.apiURL}/${id}`);
   }
 
-  historial(usuarioId: number): Observable<DiagnosticoClinicoDTO[]> {
+  listarPorUsuario(usuarioId: number): Observable<DiagnosticoClinicoDTO[]> {
     return this.http.get<DiagnosticoClinicoDTO[]>(`${this.apiURL}/usuario/${usuarioId}`);
   }
 
-  pendientes(): Observable<DiagnosticoClinicoDTO[]> {
+  listarPendientes(): Observable<DiagnosticoClinicoDTO[]> {
     return this.http.get<DiagnosticoClinicoDTO[]>(`${this.apiURL}/pendientes`);
   }
 
@@ -36,7 +36,7 @@ export class Diagnosticoclinicoservice {
     return this.http.get<DiagnosticoClinicoDTO[]>(`${this.apiURL}/psicologo/${psicologoId}`);
   }
 
-  eliminar(id: number): Observable<void> {
+  delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiURL}/${id}`);
   }
 }

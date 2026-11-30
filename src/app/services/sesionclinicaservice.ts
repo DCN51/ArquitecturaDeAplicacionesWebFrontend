@@ -12,7 +12,7 @@ export class Sesionclinicaservice {
 
   constructor(private http: HttpClient) { }
 
-  iniciar(s: SesionClinicaDTO): Observable<SesionClinicaDTO> {
+  insert(s: SesionClinicaDTO): Observable<SesionClinicaDTO> {
     return this.http.post<SesionClinicaDTO>(this.apiURL, s);
   }
 
@@ -24,15 +24,15 @@ export class Sesionclinicaservice {
     return this.http.get<SesionClinicaDTO>(`${this.apiURL}/${id}`);
   }
 
-  historial(usuarioId: number): Observable<SesionClinicaDTO[]> {
+  listarPorUsuario(usuarioId: number): Observable<SesionClinicaDTO[]> {
     return this.http.get<SesionClinicaDTO[]>(`${this.apiURL}/usuario/${usuarioId}`);
   }
 
-  derivaciones(): Observable<SesionClinicaDTO[]> {
+  listarDerivaciones(): Observable<SesionClinicaDTO[]> {
     return this.http.get<SesionClinicaDTO[]>(`${this.apiURL}/derivaciones`);
   }
 
-  eliminar(id: number): Observable<void> {
+  delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiURL}/${id}`);
   }
 }

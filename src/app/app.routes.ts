@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { inicioDiagnosticos, inicioSesiones } from './core/redirects/inicio-clinico';
 import { Logincomponent } from './components/logincomponent/logincomponent';
 import { Registrercomponent } from './components/registrercomponent/registrercomponent';
 import { Panelcomponent } from './components/panelcomponent/panelcomponent';
@@ -13,14 +14,16 @@ import { Suscripcionhistorialcomponent } from './components/suscripcioncomponent
 import { Suscripcioncambiarcomponent } from './components/suscripcioncomponent/suscripcioncambiarcomponent/suscripcioncambiarcomponent';
 import { Sesionclinicacomponent } from './components/sesionclinicacomponent/sesionclinicacomponent';
 import { Sesionclinicainsertcomponent } from './components/sesionclinicacomponent/sesionclinicainsertcomponent/sesionclinicainsertcomponent';
-import { Sesionclinicahistorialcomponent } from './components/sesionclinicacomponent/sesionclinicahistorialcomponent/sesionclinicahistorialcomponent';
+import { Sesionclinicalistcomponent } from './components/sesionclinicacomponent/sesionclinicalistcomponent/sesionclinicalistcomponent';
+import { Sesionclinicaconsultarcomponent } from './components/sesionclinicacomponent/sesionclinicaconsultarcomponent/sesionclinicaconsultarcomponent';
 import { Sesionclinicafinalizarcomponent } from './components/sesionclinicacomponent/sesionclinicafinalizarcomponent/sesionclinicafinalizarcomponent';
 import { Sesionclinicaderivacionescomponent } from './components/sesionclinicacomponent/sesionclinicaderivacionescomponent/sesionclinicaderivacionescomponent';
 import { Diagnosticoclinicocomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicocomponent';
 import { Diagnosticoclinicoinsertcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicoinsertcomponent/diagnosticoclinicoinsertcomponent';
-import { Diagnosticoclinicohistorialcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicohistorialcomponent/diagnosticoclinicohistorialcomponent';
+import { Diagnosticoclinicolistcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicolistcomponent/diagnosticoclinicolistcomponent';
+import { Diagnosticoclinicoconsultarcomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicoconsultarcomponent/diagnosticoclinicoconsultarcomponent';
 import { Diagnosticoclinicopendientescomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicopendientescomponent/diagnosticoclinicopendientescomponent';
-import { Diagnosticoclinicovalidadoscomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicovalidadoscomponent/diagnosticoclinicovalidadoscomponent';
+import { Diagnosticoclinicopsicologocomponent } from './components/diagnosticoclinicocomponent/diagnosticoclinicopsicologocomponent/diagnosticoclinicopsicologocomponent';
 import { Rolecomponent } from './components/rolecomponent/rolecomponent';
 import { Rolelistcomponent } from './components/rolecomponent/rolelistcomponent/rolelistcomponent';
 import { Roleinsertcomponent } from './components/rolecomponent/roleinsertcomponent/roleinsertcomponent';
@@ -84,11 +87,13 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['PACIENTE', 'PSICOLOGO'] },
     children: [
-      { path: '', redirectTo: 'historial', pathMatch: 'full' },
-      { path: 'iniciar', component: Sesionclinicainsertcomponent },
-      { path: 'historial', component: Sesionclinicahistorialcomponent },
-      { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent },
-      { path: 'derivaciones', component: Sesionclinicaderivacionescomponent },
+      { path: '', redirectTo: inicioSesiones, pathMatch: 'full' },
+      { path: 'insertar', component: Sesionclinicainsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
+      { path: 'listar', component: Sesionclinicalistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
+      { path: 'historial', redirectTo: inicioSesiones, pathMatch: 'full' },
+      { path: 'consultar', component: Sesionclinicaconsultarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
+      { path: 'finalizar/:id', component: Sesionclinicafinalizarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
+      { path: 'derivaciones', component: Sesionclinicaderivacionescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO'] } },
       { path: 'chat/:id', component: Sesionclinicachatcomponent },
     ],
   },
@@ -98,12 +103,13 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['PACIENTE', 'PSICOLOGO', 'ADMINISTRADOR'] },
     children: [
-      { path: '', redirectTo: 'historial', pathMatch: 'full' },
-      { path: 'insertar', component: Diagnosticoclinicoinsertcomponent },
-      { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent },
-      { path: 'historial', component: Diagnosticoclinicohistorialcomponent },
-      { path: 'pendientes', component: Diagnosticoclinicopendientescomponent },
-      { path: 'validados', component: Diagnosticoclinicovalidadoscomponent },
+      { path: '', redirectTo: inicioDiagnosticos, pathMatch: 'full' },
+      { path: 'insertar', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
+      { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
+      { path: 'listar', component: Diagnosticoclinicolistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'] } },
+      { path: 'consultar', component: Diagnosticoclinicoconsultarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'] } },
+      { path: 'pendientes', component: Diagnosticoclinicopendientescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
+      { path: 'psicologo', component: Diagnosticoclinicopsicologocomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
     ],
   },
   {

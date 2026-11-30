@@ -49,8 +49,9 @@
     <button matButton [matMenuTriggerFor]="menu3">Sesiones</button>
     <mat-menu #menu3="matMenu">
       @if (esPaciente) {
-        <button mat-menu-item routerLink="/sesiones/iniciar">Iniciar sesión clínica</button>
-        <button mat-menu-item routerLink="/sesiones/historial">Historial</button>
+        <button mat-menu-item routerLink="/sesiones/insertar">Iniciar sesión clínica</button>
+        <button mat-menu-item routerLink="/sesiones/listar">Mis sesiones</button>
+        <button mat-menu-item routerLink="/sesiones/consultar">Consultar sesión</button>
       }
       @if (esPsicologo) {
         <button mat-menu-item routerLink="/sesiones/derivaciones">Derivaciones</button>
@@ -62,14 +63,15 @@
     <button matButton [matMenuTriggerFor]="menu4">Diagnósticos</button>
     <mat-menu #menu4="matMenu">
       @if (esPaciente) {
-        <button mat-menu-item routerLink="/diagnosticos/insertar">Registrar</button>
+        <button mat-menu-item routerLink="/diagnosticos/insertar">Generar diagnóstico</button>
       }
       @if (esPaciente || esPsicologo) {
-        <button mat-menu-item routerLink="/diagnosticos/historial">Historial</button>
+        <button mat-menu-item routerLink="/diagnosticos/listar">Historial</button>
+        <button mat-menu-item routerLink="/diagnosticos/consultar">Consultar diagnóstico</button>
       }
       @if (esPsicologo || esAdmin) {
-        <button mat-menu-item routerLink="/diagnosticos/pendientes">Pendientes de validar</button>
-        <button mat-menu-item routerLink="/diagnosticos/validados">Validados por psicólogo</button>
+        <button mat-menu-item routerLink="/diagnosticos/pendientes">Pendientes</button>
+        <button mat-menu-item routerLink="/diagnosticos/psicologo">{{ esAdmin ? 'Validados por psicólogo' : 'Mis validados' }}</button>
       }
     </mat-menu>
   }

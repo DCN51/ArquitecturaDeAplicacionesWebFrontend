@@ -1,0 +1,60 @@
+<div class="container">
+  <h2>Consultar diagnóstico clínico</h2>
+
+  <div class="buscador">
+    @if (esPsicologo) {
+      <mat-form-field>
+        <mat-label>Paciente</mat-label>
+        <mat-select [(ngModel)]="pacienteId" (selectionChange)="elegirPaciente()">
+          @for (p of pacientes; track p.userId) {
+            <mat-option [value]="p.userId">{{ urS.nombreCompleto(p) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-form-field>
+      <mat-label>Diagnóstico</mat-label>
+      <mat-select [(ngModel)]="diagnosticoId">
+        @for (d of diagnosticos; track d.diagnosticoClinicoId) {
+          <mat-option [value]="d.diagnosticoClinicoId">
+            {{ d.fechaDiagnostico | date:'dd/MM/yyyy HH:mm' }} · {{ d.resultadoPrincipal }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button matButton="filled" type="button" (click)="buscarDiagnostico()">Buscar</button>
+  </div>
+
+  @if (diagnostico) {
+    <mat-card class="ficha" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ diagnostico.resultadoPrincipal }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ diagnostico.nombrePaciente }} · {{ diagnostico.fechaDiagnostico | date:'dd/MM/yyyy HH:mm' }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl>
+          <dt>Resultado</dt>
+          <dd>{{ diagnostico.resultadoPrincipal }}</dd>
+          <dt>Descripción</dt>
+          <dd>{{ diagnostico.descripcionDetallada || '-' }}</dd>
+          <dt>Nivel de riesgo</dt>
+          <dd><span [class]="diagnostico.nivelRiesgo">{{ diagnostico.nivelRiesgo }}</span></dd>
+          <dt>Recomendación</dt>
+          <dd>{{ diagnostico.recomendacionGeneral || '-' }}</dd>
+          <dt>Validado</dt>
+          <dd>
+            @if (diagnostico.validacionPsicologoId) {
+              <span class="validado">Sí, el {{ diagnostico.fechaValidacion | date:'dd/MM/yyyy HH:mm' }}</span>
+            } @else {
+              <span class="pendiente">No, pendiente de validación</span>
+            }
+          </dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  } @else if (mensaje) {
+    <p class="mensaje">{{ mensaje }}</p>
+  }
+</div>
