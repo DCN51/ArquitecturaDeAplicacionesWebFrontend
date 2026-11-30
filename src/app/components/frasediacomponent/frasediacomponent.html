@@ -1,0 +1,10 @@
+@if (frase(); as f) {
+  <section class="frase-dia" aria-live="polite">
+    <div class="frase-contenido" [class.oculta]="!visible()">
+      <p class="frase-texto">“{{ f.texto }}”</p>
+      @if (f.autor) {
+        <p class="frase-autor">— {{ f.autor }}</p>
+      }
+    </div>
+  </section>
+}

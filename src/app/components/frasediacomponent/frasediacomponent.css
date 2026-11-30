@@ -1,0 +1,39 @@
+.frase-dia {
+  background: #eee1fb;
+  color: #3b197f;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin: 16px 0;
+  max-width: 720px;
+  min-height: 96px;
+  box-sizing: border-box;
+}
+
+.frase-contenido {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.frase-contenido.oculta {
+  opacity: 0;
+}
+
+.frase-texto {
+  margin: 0;
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.frase-autor {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frase-contenido {
+    transition: none;
+  }
+}
