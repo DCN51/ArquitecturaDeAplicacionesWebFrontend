@@ -62,14 +62,12 @@
   @if (esPaciente || esPsicologo || esAdmin) {
     <button matButton [matMenuTriggerFor]="menu4">Diagnósticos</button>
     <mat-menu #menu4="matMenu">
-      @if (esPaciente) {
-        <button mat-menu-item routerLink="/diagnosticos/insertar">Generar diagnóstico</button>
-      }
       @if (esPaciente || esPsicologo) {
         <button mat-menu-item routerLink="/diagnosticos/listar">Historial</button>
         <button mat-menu-item routerLink="/diagnosticos/consultar">Consultar diagnóstico</button>
       }
       @if (esPsicologo || esAdmin) {
+        <button mat-menu-item routerLink="/diagnosticos/insertar">Generar diagnóstico</button>
         <button mat-menu-item routerLink="/diagnosticos/pendientes">Pendientes</button>
         <button mat-menu-item routerLink="/diagnosticos/psicologo">{{ esAdmin ? 'Validados por psicólogo' : 'Mis validados' }}</button>
       }
