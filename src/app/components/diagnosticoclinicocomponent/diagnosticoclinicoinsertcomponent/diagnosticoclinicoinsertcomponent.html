@@ -8,7 +8,7 @@
       <mat-select formControlName="sesionId">
         @for (s of sesiones; track s.sesionClinicaId) {
           <mat-option [value]="s.sesionClinicaId">
-            {{ s.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }} · {{ s.estado === 'en_curso' ? 'En curso' : 'Finalizada' }}{{ s.emocionDetectada ? ' · ' + s.emocionDetectada : '' }}
+            {{ s.nombrePaciente }} · {{ s.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}{{ s.emocionDetectada ? ' · ' + s.emocionDetectada : '' }}
           </mat-option>
         }
       </mat-select>
@@ -53,7 +53,7 @@
 
     <div class="botones">
       <button matButton="filled" type="submit">Generar diagnóstico</button>
-      <button matButton type="button" routerLink="/diagnosticos/listar">Ver mis diagnósticos</button>
+      <button matButton type="button" routerLink="/diagnosticos/pendientes">Ver pendientes</button>
     </div>
   </form>
 

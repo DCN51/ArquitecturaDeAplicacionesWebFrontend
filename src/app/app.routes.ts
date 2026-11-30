@@ -100,8 +100,8 @@ export const routes: Routes = [
     data: { roles: ['PACIENTE', 'PSICOLOGO', 'ADMINISTRADOR'] },
     children: [
       { path: '', redirectTo: inicioDiagnosticos, pathMatch: 'full' },
-      { path: 'insertar', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE'], beneficio: 'incluyeDiagnostico' } },
-      { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE'], beneficio: 'incluyeDiagnostico' } },
+      { path: 'insertar', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
+      { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
       { path: 'listar', component: Diagnosticoclinicolistcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'], beneficio: 'incluyeDiagnostico' } },
       { path: 'consultar', component: Diagnosticoclinicoconsultarcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'], beneficio: 'incluyeDiagnostico' } },
       { path: 'pendientes', component: Diagnosticoclinicopendientescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },

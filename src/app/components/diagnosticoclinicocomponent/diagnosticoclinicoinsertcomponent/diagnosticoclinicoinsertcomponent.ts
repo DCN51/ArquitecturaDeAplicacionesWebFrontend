@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -56,19 +57,37 @@ export class Diagnosticoclinicoinsertcomponent implements OnInit {
 
   ngOnInit(): void {
     const sesionId = Number(this.route.snapshot.paramMap.get('sesionId'));
-    this.scS.listarPorUsuario(this.loginService.getUserId()).subscribe({
+    if (!this.loginService.hasAnyRole(['PSICOLOGO'])) {
+      this.mensaje = 'No hay sesiones disponibles para diagnosticar';
+      return;
+    }
+    this.scS.listarDerivaciones().pipe(
+      map(data => data.filter(s => s.estado === 'finalizada')),
+      switchMap(finalizadas => {
+        const usuarios = [...new Set(finalizadas.map(s => s.usuarioId))];
+        if (usuarios.length === 0) {
+          return of(finalizadas);
+        }
+        return forkJoin(usuarios.map(id => this.dcS.listarPorUsuario(id).pipe(catchError(() => of([]))))).pipe(
+          map(listas => {
+            const diagnosticadas = new Set(listas.flat().map(d => d.sesionClinicaId));
+            return finalizadas.filter(s => !diagnosticadas.has(s.sesionClinicaId));
+          })
+        );
+      })
+    ).subscribe({
       next: (data: SesionClinicaDTO[]) => {
         this.sesiones = [...data].sort((a, b) => (b.fechaHoraInicio ?? '').localeCompare(a.fechaHoraInicio ?? ''));
         if (sesionId && this.sesiones.some(s => s.sesionClinicaId === sesionId)) {
           this.diagnosticoForm.patchValue({ sesionId: sesionId });
         }
         if (data.length === 0) {
-          this.mensaje = 'No hay sesiones registradas';
+          this.mensaje = 'No hay sesiones disponibles para diagnosticar';
         }
         this.cdr.detectChanges();
       },
       error: () => {
-        this.mensaje = 'Ocurrió un error al cargar tus sesiones';
+        this.mensaje = 'Ocurrió un error al cargar las sesiones';
         this.cdr.detectChanges();
       }
     });
@@ -91,6 +110,7 @@ export class Diagnosticoclinicoinsertcomponent implements OnInit {
     this.dcS.insert(diagnostico).subscribe({
       next: () => {
         this.mensaje = 'Diagnóstico generado correctamente';
+        this.sesiones = this.sesiones.filter(s => s.sesionClinicaId !== diagnostico.sesionClinicaId);
         this.diagnosticoForm.reset({
           sesionId: null, resultado: '', descripcion: '', riesgo: '', recomendacion: ''
         });

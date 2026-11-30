@@ -72,10 +72,6 @@
           @if (element.estado === 'finalizada') {
             @if (tieneDiagnostico(element)) {
               <span class="validado">Registrado</span>
-            } @else {
-              <button matIconButton aria-label="Generar diagnóstico" [disabled]="!diagnosticosCargados" [routerLink]="['/diagnosticos/insertar', element.sesionClinicaId]">
-                <mat-icon>note_add</mat-icon>
-              </button>
             }
           }
         </td>
