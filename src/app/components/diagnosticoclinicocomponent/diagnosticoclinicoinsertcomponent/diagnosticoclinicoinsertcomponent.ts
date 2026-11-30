@@ -101,6 +101,8 @@ export class Diagnosticoclinicoinsertcomponent implements OnInit {
           this.mensaje = 'La sesión ya tiene un diagnóstico';
         } else if (err.status === 400) {
           this.mensaje = 'Solo se puede diagnosticar una sesión finalizada';
+        } else if (err.status === 403) {
+          this.mensaje = 'Tu plan no incluye diagnóstico';
         } else if (err.status === 404) {
           this.mensaje = 'Sesión no encontrada';
         } else {

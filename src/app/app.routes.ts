@@ -36,16 +36,12 @@ import { Actividadlistcomponent } from './components/actividadcomponent/activida
 import { Actividadinsertcomponent } from './components/actividadcomponent/actividadinsertcomponent/actividadinsertcomponent';
 import { Actividadupdatecomponent } from './components/actividadcomponent/actividadupdatecomponent/actividadupdatecomponent';
 import { Actividadcompletarcomponent } from './components/actividadcomponent/actividadcompletarcomponent/actividadcompletarcomponent';
-import { Casoemergenciacomponent } from './components/casoemergenciacomponent/casoemergenciacomponent';
-import { Casoemergencialistcomponent } from './components/casoemergenciacomponent/casoemergencialistcomponent/casoemergencialistcomponent';
-import { Casoemergenciainsertcomponent } from './components/casoemergenciacomponent/casoemergenciainsertcomponent/casoemergenciainsertcomponent';
-import { Casoemergenciapendientescomponent } from './components/casoemergenciacomponent/casoemergenciapendientescomponent/casoemergenciapendientescomponent';
-import { Casosporpsicologocomponent } from './components/casoemergenciacomponent/casosporpsicologocomponent/casosporpsicologocomponent';
 import { Suscripcionporvencercomponent } from './components/suscripcioncomponent/suscripcionporvencercomponent/suscripcionporvencercomponent';
 import { Reportcomponent } from './components/reportcomponent/reportcomponent';
 import { Reportsuscripcioncomponent } from './components/reportcomponent/reportsuscripcioncomponent/reportsuscripcioncomponent';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
+import { planGuard } from './core/guards/plan-guard';
 import { Sesionclinicachatcomponent } from './components/sesionclinicacomponent/sesionclinicachatcomponent/sesionclinicachatcomponent';
 
 
@@ -104,10 +100,10 @@ export const routes: Routes = [
     data: { roles: ['PACIENTE', 'PSICOLOGO', 'ADMINISTRADOR'] },
     children: [
       { path: '', redirectTo: inicioDiagnosticos, pathMatch: 'full' },
-      { path: 'insertar', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
-      { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE'] } },
-      { path: 'listar', component: Diagnosticoclinicolistcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'] } },
-      { path: 'consultar', component: Diagnosticoclinicoconsultarcomponent, canActivate: [roleGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'] } },
+      { path: 'insertar', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE'], beneficio: 'incluyeDiagnostico' } },
+      { path: 'insertar/:sesionId', component: Diagnosticoclinicoinsertcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE'], beneficio: 'incluyeDiagnostico' } },
+      { path: 'listar', component: Diagnosticoclinicolistcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'], beneficio: 'incluyeDiagnostico' } },
+      { path: 'consultar', component: Diagnosticoclinicoconsultarcomponent, canActivate: [roleGuard, planGuard], data: { roles: ['PACIENTE', 'PSICOLOGO'], beneficio: 'incluyeDiagnostico' } },
       { path: 'pendientes', component: Diagnosticoclinicopendientescomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
       { path: 'psicologo', component: Diagnosticoclinicopsicologocomponent, canActivate: [roleGuard], data: { roles: ['PSICOLOGO', 'ADMINISTRADOR'] } },
     ],
@@ -142,24 +138,10 @@ export const routes: Routes = [
     data: { roles: ['PACIENTE', 'PSICOLOGO'] },
     children: [
       { path: '', redirectTo: 'listar', pathMatch: 'full' },
-      { path: 'listar', component: Actividadlistcomponent },
+      { path: 'listar', component: Actividadlistcomponent, canActivate: [planGuard], data: { beneficio: 'incluyeActividades' } },
       { path: 'insertar', component: Actividadinsertcomponent },
       { path: 'editar/:userId/:id', component: Actividadupdatecomponent },
-      { path: 'completar/:userId/:id', component: Actividadcompletarcomponent },
-    ],
-  },
-  {
-    path: 'casos-emergencia',
-    component: Casoemergenciacomponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['PACIENTE', 'PSICOLOGO', 'ADMINISTRADOR'] },
-    children: [
-      { path: '', redirectTo: 'listar', pathMatch: 'full' },
-      { path: 'listar', component: Casoemergencialistcomponent },
-      { path: 'insertar', component: Casoemergenciainsertcomponent },
-      { path: 'editar/:id', component: Casoemergenciainsertcomponent },
-      { path: 'pendientes', component: Casoemergenciapendientescomponent },
-      { path: 'por-psicologo', component: Casosporpsicologocomponent },
+      { path: 'completar/:userId/:id', component: Actividadcompletarcomponent, canActivate: [planGuard], data: { beneficio: 'incluyeActividades' } },
     ],
   },
   {
